@@ -1,0 +1,129 @@
+q1.Create an application that allows the user to enter a number in the textbox.
+Check whether the number in the textbox is perfect number or not. Print the
+message using Toast control.
+
+////////////////////////////////////////////////////
+perfectnoornot\app\src\main\java\MainActivity.java
+/////////////////////////////////////////////////
+
+
+package com.example.perfectnoornot;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText numberInput;
+    Button checkBtn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        numberInput = findViewById(R.id.editTextNumber);
+        checkBtn = findViewById(R.id.buttonCheck);
+
+        checkBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                String input = numberInput.getText().toString();
+
+                if (input.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Enter a number", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                int num = Integer.parseInt(input);
+                int sum = 0;
+
+                for (int i = 1; i <= num / 2; i++) {
+                    if (num % i == 0) {
+                        sum += i;
+                    }
+                }
+
+                if (sum == num && num != 0) {
+                    Toast.makeText(MainActivity.this, num + " is Perfect Number", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(MainActivity.this, num + " is NOT Perfect Number", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+}
+
+
+//////////////////////////////////////////////////
+perfectnoornot\app\src\main\res\layout\activity_main.xml
+///////////////////////////////////////////////////
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/editTextNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter number"
+        android:inputType="number" />
+
+    <Button
+        android:id="@+id/buttonCheck"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Check Perfect Number"
+        android:layout_marginTop="20dp"/>
+</LinearLayout>
+
+
+
+
+
+////////////////////////////////////////////////////
+perfectnoornot\app\src\main\AndroidManifest.xml
+//////////////////////////////////////////////////
+
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.perfectnoornot">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">   <!-- FIX HERE -->
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>

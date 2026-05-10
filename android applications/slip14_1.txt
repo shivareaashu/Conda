@@ -1,0 +1,106 @@
+Construct an Android application to accept a number and calculate and display Factorial of a given number in TextView.
+--------------------------------------------------------------------------------------------
+C:\Users\Acer\Desktop\android applications\facorialapp\app\src\main\java\com\example\facorialapp\MainActivity.java
+--------------------------------------------------------------------------------------------
+
+package com.example.facorialapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText editNumber;
+    Button btnCalculate;
+    TextView txtResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        editNumber = findViewById(R.id.editNumber);
+        btnCalculate = findViewById(R.id.btnCalculate);
+        txtResult = findViewById(R.id.txtResult);
+
+        btnCalculate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                int num = Integer.parseInt(editNumber.getText().toString());
+
+                long factorial = 1;
+                for (int i = 1; i <= num; i++) {
+                    factorial *= i;
+                }
+
+                txtResult.setText("Factorial = " + factorial);
+            }
+        });
+    }
+}
+--------------------------------------------------------------------------------------------
+C:\Users\Acer\Desktop\android applications\facorialapp\app\src\main\res\layout\activity_main.xml
+--------------------------------------------------------------------------------------------
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/editNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter number"
+        android:inputType="number"
+        android:layout_marginTop="90dp"/>
+
+    <Button
+        android:id="@+id/btnCalculate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Calculate Factorial" />
+
+    <TextView
+        android:id="@+id/txtResult"
+        android:layout_width="353dp"
+        android:layout_height="103dp"
+        android:layout_marginTop="20dp"
+        android:text="Result will be shown here"
+        android:textSize="18sp" />
+
+</LinearLayout>
+--------------------------------------------------------------------------------------------
+C:\Users\Acer\Desktop\android applications\facorialapp\app\src\main\AndroidManifest.xml
+--------------------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.facorialapp">
+
+    <application
+        android:allowBackup="true"
+        android:label="Factorial App"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+
+        <activity android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>

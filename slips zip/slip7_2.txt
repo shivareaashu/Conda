@@ -1,0 +1,44 @@
+*Create a node js file named main.js for event-driven application. There should be a main loop
+that listens for events, and then triggers a callback function when one of those events is
+detected.*
+
+nano main.js
+
+const EventEmitter = require('events');
+
+// Create event object
+const eventEmitter = new EventEmitter();
+
+// 👉 Create event listener (callback function)
+eventEmitter.on('login', () => {
+    console.log("User logged in successfully!");
+});
+
+eventEmitter.on('logout', () => {
+    console.log("User logged out!");
+});
+
+// 👉 Main loop (simulating event detection)
+let count = 0;
+
+const interval = setInterval(() => {
+
+    console.log("Listening for events...");
+
+    if (count === 2) {
+        eventEmitter.emit('login');   // trigger login event
+    }
+
+    if (count === 4) {
+        eventEmitter.emit('logout');  // trigger logout event
+        clearInterval(interval);      // stop loop
+    }
+
+    count++;
+
+}, 1000);
+
+
+
+node main.js
+

@@ -1,0 +1,73 @@
+***Write a program for the Implementation of Kruskal’s algorithm to find minimum cost spanning tree. ***
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+// Structure to represent an edge
+struct Edge {
+    int u, v, w;
+};
+
+// Find function (Disjoint Set)
+int find(int parent[], int i) {
+    while (parent[i] != i)
+        i = parent[i];
+    return i;
+}
+
+// Union function
+void unionSet(int parent[], int u, int v) {
+    int u_root = find(parent, u);
+    int v_root = find(parent, v);
+    parent[u_root] = v_root;
+}
+
+// Compare function for sorting edges
+int compare(const void *a, const void *b) {
+    return ((struct Edge *)a)->w - ((struct Edge *)b)->w;
+}
+
+int main() {
+    int n, e;
+    struct Edge edges[MAX];
+
+    printf("Enter number of vertices and edges: ");
+    scanf("%d %d", &n, &e);
+
+    printf("Enter edges (u v weight):\n");
+    for (int i = 0; i < e; i++) {
+        scanf("%d %d %d", &edges[i].u, &edges[i].v, &edges[i].w);
+    }
+
+    // Sort edges by weight
+    qsort(edges, e, sizeof(edges[0]), compare);
+
+    int parent[MAX];
+    for (int i = 0; i < n; i++)
+        parent[i] = i;
+
+    int count = 0, min_cost = 0;
+
+    printf("\nEdges in Minimum Spanning Tree:\n");
+
+    for (int i = 0; i < e && count < n - 1; i++) {
+        int u = edges[i].u;
+        int v = edges[i].v;
+
+        int set_u = find(parent, u);
+        int set_v = find(parent, v);
+
+        if (set_u != set_v) {
+            printf("(%d - %d) cost = %d\n", u, v, edges[i].w);
+            min_cost += edges[i].w;
+            unionSet(parent, set_u, set_v);
+            count++;
+        }
+    }
+
+    printf("\nMinimum Cost = %d\n", min_cost);
+
+    return 0;
+}

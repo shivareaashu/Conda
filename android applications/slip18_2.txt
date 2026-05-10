@@ -1,0 +1,280 @@
+Q2] Create table Project (id, name, dept, city). Create Application to perform the following operations. (using SQLite database)
+i] Add at least 5 records.
+ii] Display all the records.
+-------------------------------------------------------------------------------------------------------------------------------------
+
+C:\Users\Acer\Desktop\android applications\projectdb\app\src\main\java\com\example\projectdb\dbHelper\DBHelper.java
+-------------------------------------------------------------------------------------------------------------------------------------
+
+
+package com.example.projectdb;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+public class DBHelper extends SQLiteOpenHelper {
+
+    public static final String DATABASE_NAME = "ProjectDB";
+    public static final String TABLE_NAME = "Project";
+
+    public DBHelper(Context context) {
+        super(context, DATABASE_NAME, null, 1);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+
+        String query = "CREATE TABLE " + TABLE_NAME + "("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + "name TEXT,"
+                + "dept TEXT,"
+                + "city TEXT"
+                + ")";
+
+        db.execSQL(query);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
+        onCreate(db);
+    }
+
+    // Insert Project
+    public boolean insertProject(String name, String dept, String city) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        values.put("name", name);
+        values.put("dept", dept);
+        values.put("city", city);
+
+        long result = db.insert(TABLE_NAME, null, values);
+
+        return result != -1;
+    }
+
+    // Display All Records
+    public Cursor getAllProjects() {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        return db.rawQuery("SELECT * FROM " + TABLE_NAME, null);
+    }
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------
+C:\Users\Acer\Desktop\android applications\projectdb\app\src\main\java\com\example\projectdb\MainActivity.java
+
+-------------------------------------------------------------------------------------------------------------------------------------
+
+package com.example.projectdb;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.database.Cursor;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etName, etDept, etCity;
+    Button btnInsert, btnDisplay;
+    TextView tvResult;
+
+    DBHelper dbHelper;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etName = findViewById(R.id.etName);
+        etDept = findViewById(R.id.etDept);
+        etCity = findViewById(R.id.etCity);
+
+        btnInsert = findViewById(R.id.btnInsert);
+        btnDisplay = findViewById(R.id.btnDisplay);
+
+        tvResult = findViewById(R.id.tvResult);
+
+        dbHelper = new DBHelper(this);
+
+        // Insert Record
+        btnInsert.setOnClickListener(v -> {
+
+            String name = etName.getText().toString();
+            String dept = etDept.getText().toString();
+            String city = etCity.getText().toString();
+
+            if (name.isEmpty() || dept.isEmpty() || city.isEmpty()) {
+
+                Toast.makeText(MainActivity.this,
+                        "Please Enter All Details",
+                        Toast.LENGTH_SHORT).show();
+
+            } else {
+
+                boolean inserted = dbHelper.insertProject(name, dept, city);
+
+                if (inserted) {
+
+                    Toast.makeText(MainActivity.this,
+                            "Project Added Successfully",
+                            Toast.LENGTH_SHORT).show();
+
+                    etName.setText("");
+                    etDept.setText("");
+                    etCity.setText("");
+
+                } else {
+
+                    Toast.makeText(MainActivity.this,
+                            "Insertion Failed",
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        // Display Records
+        btnDisplay.setOnClickListener(v -> {
+
+            Cursor cursor = dbHelper.getAllProjects();
+
+            if (cursor.getCount() == 0) {
+
+                tvResult.setText("No Records Found");
+
+            } else {
+
+                StringBuilder builder = new StringBuilder();
+
+                while (cursor.moveToNext()) {
+
+                    builder.append("Project ID : ")
+                            .append(cursor.getInt(0))
+                            .append("\n");
+
+                    builder.append("Project Name : ")
+                            .append(cursor.getString(1))
+                            .append("\n");
+
+                    builder.append("Department : ")
+                            .append(cursor.getString(2))
+                            .append("\n");
+
+                    builder.append("City : ")
+                            .append(cursor.getString(3))
+                            .append("\n\n");
+                }
+
+                tvResult.setText(builder.toString());
+            }
+        });
+    }
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------
+C:\Users\Acer\Desktop\android applications\projectdb\app\src\main\res\layout\activity_main.xml
+
+-------------------------------------------------------------------------------------------------------------------------------------
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/etName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Project Name"
+        android:layout_marginTop="90dp"/>
+
+    <EditText
+        android:id="@+id/etDept"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Department" />
+
+    <EditText
+        android:id="@+id/etCity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter City" />
+
+    <Button
+        android:id="@+id/btnInsert"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Project"
+        android:layout_marginTop="10dp" />
+
+    <Button
+        android:id="@+id/btnDisplay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Display All Records"
+        android:layout_marginTop="10dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp">
+
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:padding="10dp" />
+
+    </ScrollView>
+
+</LinearLayout>
+
+-------------------------------------------------------------------------------------------------------------------------------------
+C:\Users\Acer\Desktop\android applications\projectdb\app\src\main\AndroidManifest.xml
+
+-------------------------------------------------------------------------------------------------------------------------------------
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.projectdb">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>

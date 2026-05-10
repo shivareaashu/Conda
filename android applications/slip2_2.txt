@@ -1,0 +1,335 @@
+Q.2) Java Android Program to perform all arithmetic Operations using calculator.
+----------------------------------------------------------------------------
+
+calculator\app\src\main\java\com\example\calculator\MainActivity.java
+_______________________________________________________
+package com.example.calculator;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etDisplay;
+
+    String current = "";
+    String operator = "";
+
+    double firstNumber, secondNumber, result;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etDisplay = findViewById(R.id.etDisplay);
+
+        Button btn0 = findViewById(R.id.btn0);
+        Button btn1 = findViewById(R.id.btn1);
+        Button btn2 = findViewById(R.id.btn2);
+        Button btn3 = findViewById(R.id.btn3);
+        Button btn4 = findViewById(R.id.btn4);
+        Button btn5 = findViewById(R.id.btn5);
+        Button btn6 = findViewById(R.id.btn6);
+        Button btn7 = findViewById(R.id.btn7);
+        Button btn8 = findViewById(R.id.btn8);
+        Button btn9 = findViewById(R.id.btn9);
+
+        Button btnAdd = findViewById(R.id.btnAdd);
+        Button btnSub = findViewById(R.id.btnSub);
+        Button btnMul = findViewById(R.id.btnMul);
+        Button btnDiv = findViewById(R.id.btnDiv);
+
+        Button btnEqual = findViewById(R.id.btnEqual);
+        Button btnClear = findViewById(R.id.btnClear);
+        Button btnDot = findViewById(R.id.btnDot);
+
+        // Number buttons
+        View.OnClickListener numberListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Button b = (Button) v;
+                current += b.getText().toString();
+                etDisplay.setText(current);
+            }
+        };
+
+        btn0.setOnClickListener(numberListener);
+        btn1.setOnClickListener(numberListener);
+        btn2.setOnClickListener(numberListener);
+        btn3.setOnClickListener(numberListener);
+        btn4.setOnClickListener(numberListener);
+        btn5.setOnClickListener(numberListener);
+        btn6.setOnClickListener(numberListener);
+        btn7.setOnClickListener(numberListener);
+        btn8.setOnClickListener(numberListener);
+        btn9.setOnClickListener(numberListener);
+        btnDot.setOnClickListener(numberListener);
+
+        // Operator buttons
+        btnAdd.setOnClickListener(v -> setOperator("+"));
+        btnSub.setOnClickListener(v -> setOperator("-"));
+        btnMul.setOnClickListener(v -> setOperator("*"));
+        btnDiv.setOnClickListener(v -> setOperator("/"));
+
+        // Equal button
+        btnEqual.setOnClickListener(v -> {
+
+            if (current.isEmpty()) {
+                Toast.makeText(MainActivity.this, "Enter Number", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            secondNumber = Double.parseDouble(current);
+
+            switch (operator) {
+
+                case "+":
+                    result = firstNumber + secondNumber;
+                    break;
+
+                case "-":
+                    result = firstNumber - secondNumber;
+                    break;
+
+                case "*":
+                    result = firstNumber * secondNumber;
+                    break;
+
+                case "/":
+                    if (secondNumber == 0) {
+                        Toast.makeText(MainActivity.this,
+                                "Cannot Divide By Zero",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    result = firstNumber / secondNumber;
+                    break;
+            }
+
+            etDisplay.setText(String.valueOf(result));
+            current = String.valueOf(result);
+        });
+
+        // Clear button
+        btnClear.setOnClickListener(v -> {
+            current = "";
+            operator = "";
+            firstNumber = 0;
+            secondNumber = 0;
+            result = 0;
+
+            etDisplay.setText("");
+        });
+    }
+
+    private void setOperator(String op) {
+
+        if (current.isEmpty()) {
+            Toast.makeText(this, "Enter First Number", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        firstNumber = Double.parseDouble(current);
+        operator = op;
+        current = "";
+
+        etDisplay.setText("");
+    }
+}
+----------------------------------------------------------------------------------
+calculator\app\src\main\res\layout\activity_main.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context=".MainActivity">
+
+    <EditText
+        android:id="@+id/etDisplay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Expression"
+        android:textSize="28sp"
+        android:focusable="false"
+        android:padding="10dp"
+        android:layout_marginTop="90dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:orientation="horizontal">
+
+        <!-- Number Buttons -->
+        <GridLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:columnCount="3"
+            android:rowCount="4">
+
+            <Button
+                android:id="@+id/btn1"
+                android:text="1"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn2"
+                android:text="2"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn3"
+                android:text="3"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn4"
+                android:text="4"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn5"
+                android:text="5"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn6"
+                android:text="6"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn7"
+                android:text="7"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn8"
+                android:text="8"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn9"
+                android:text="9"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btnDot"
+                android:text="."
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btn0"
+                android:text="0"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btnClear"
+                android:text="C"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content" />
+        </GridLayout>
+
+        <!-- Operators -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="20dp">
+
+            <Button
+                android:id="@+id/btnAdd"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="+" />
+
+            <Button
+                android:id="@+id/btnSub"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="-" />
+
+            <Button
+                android:id="@+id/btnMul"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="*" />
+
+            <Button
+                android:id="@+id/btnDiv"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="/" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnEqual"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:text="="
+        android:textSize="22sp" />
+
+</LinearLayout>
+
+
+
+
+
+---------------------------------------------------------------------------------
+calculator\app\src\main\AndroidManifest.xml
+------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.calculator">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Calculator" >
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+
+</manifest>

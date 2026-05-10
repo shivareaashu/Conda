@@ -1,0 +1,95 @@
+***Create an HTML form for Employee and write a JavaScript to validate name, email ID, mobile
+number, department, joining date using Regular Expression.***
+
+
+nano ewmployee.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+    <script>
+        function validateForm() {
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let mobile = document.getElementById("mobile").value;
+            let dept = document.getElementById("dept").value;
+            let date = document.getElementById("date").value;
+
+            // Regular Expressions
+            let nameRegex = /^[A-Za-z ]+$/;
+            let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            let mobileRegex = /^[0-9]{10}$/;
+            let dateRegex = /^\d{4}-\d{2}-\d{2}$/; // YYYY-MM-DD
+
+            // Name validation
+            if (!nameRegex.test(name)) {
+                alert("Name should contain only alphabets");
+                return false;
+            }
+
+            // Email validation
+            if (!emailRegex.test(email)) {
+                alert("Enter valid Email ID");
+                return false;
+            }
+
+            // Mobile validation
+            if (!mobileRegex.test(mobile)) {
+                alert("Mobile number must be 10 digits");
+                return false;
+            }
+
+            // Department validation
+            if (dept === "") {
+                alert("Please select department");
+                return false;
+            }
+
+            // Date validation
+            if (!dateRegex.test(date)) {
+                alert("Enter valid date (YYYY-MM-DD)");
+                return false;
+            }
+
+            alert("Form submitted successfully!");
+            return true;
+        }
+    </script>
+</head>
+<body>
+
+<h2>Employee Registration Form</h2>
+
+<form onsubmit="return validateForm()">
+
+    Name:
+    <input type="text" id="name"><br><br>
+
+    Email:
+    <input type="text" id="email"><br><br>
+
+    Mobile:
+    <input type="text" id="mobile"><br><br>
+
+    Department:
+    <select id="dept">
+        <option value="">Select</option>
+        <option>HR</option>
+        <option>IT</option>
+        <option>Finance</option>
+        <option>Marketing</option>
+    </select><br><br>
+
+    Joining Date:
+    <input type="date" id="date"><br><br>
+
+    <input type="submit" value="Submit">
+
+</form>
+
+</body>
+</html>
+
+
+explorer.exe employee.html

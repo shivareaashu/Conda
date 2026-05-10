@@ -1,0 +1,87 @@
+***Create an HTML form for Student Feedback Form with Name, Email ID, Mobile No., feedback
+(Not good, good, very good, excellent) and write a JavaScript to validate all field using Regular
+Expression.
+***
+
+
+*nano student_feedback.html*
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Feedback Form</title>
+    <script>
+        function validateForm() {
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let mobile = document.getElementById("mobile").value;
+            let feedback = document.getElementById("feedback").value;
+
+            // Regular Expressions
+            let nameRegex = /^[A-Za-z ]+$/;
+            let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            let mobileRegex = /^[0-9]{10}$/;
+
+            // Name validation
+            if (!nameRegex.test(name)) {
+                alert("Name should contain only alphabets");
+                return false;
+            }
+
+            // Email validation
+            if (!emailRegex.test(email)) {
+                alert("Enter valid Email ID");
+                return false;
+            }
+
+            // Mobile validation
+            if (!mobileRegex.test(mobile)) {
+                alert("Mobile number must be 10 digits");
+                return false;
+            }
+
+            // Feedback validation
+            if (feedback === "") {
+                alert("Please select feedback");
+                return false;
+            }
+
+            alert("Form submitted successfully!");
+            return true;
+        }
+    </script>
+</head>
+<body>
+
+<h2>Student Feedback Form</h2>
+
+<form onsubmit="return validateForm()">
+    
+    Name:
+    <input type="text" id="name"><br><br>
+
+    Email ID:
+    <input type="text" id="email"><br><br>
+
+    Mobile No:
+    <input type="text" id="mobile"><br><br>
+
+    Feedback:
+    <select id="feedback">
+        <option value="">Select</option>
+        <option value="Not good">Not good</option>
+        <option value="Good">Good</option>
+        <option value="Very good">Very good</option>
+        <option value="Excellent">Excellent</option>
+    </select><br><br>
+
+    <input type="submit" value="Submit">
+
+</form>
+
+</body>
+</html>
+
+
+
+*explorer.exe student_feedback.html*

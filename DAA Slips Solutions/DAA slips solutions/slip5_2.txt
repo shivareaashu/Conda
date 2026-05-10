@@ -1,0 +1,105 @@
+***Write a program to implement Huffman Code using greedy methods and also calculate the best case and worst-case complexity.***
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+// Node structure
+struct Node {
+    char data;
+    int freq;
+    struct Node *left, *right;
+};
+
+// Create a new node
+struct Node* createNode(char data, int freq) {
+    struct Node* node = (struct Node*)malloc(sizeof(struct Node));
+    node->data = data;
+    node->freq = freq;
+    node->left = node->right = NULL;
+    return node;
+}
+
+// Simple priority queue using array (min selection)
+struct Node* extractMin(struct Node* arr[], int *n) {
+    int min = 0;
+    for (int i = 1; i < *n; i++) {
+        if (arr[i]->freq < arr[min]->freq)
+            min = i;
+    }
+    struct Node* temp = arr[min];
+    for (int i = min; i < *n - 1; i++)
+        arr[i] = arr[i + 1];
+    (*n)--;
+    return temp;
+}
+
+// Insert node into array
+void insert(struct Node* arr[], int *n, struct Node* node) {
+    arr[*n] = node;
+    (*n)++;
+}
+
+// Print Huffman Codes
+void printCodes(struct Node* root, int arr[], int top) {
+    if (root->left) {
+        arr[top] = 0;
+        printCodes(root->left, arr, top + 1);
+    }
+    if (root->right) {
+        arr[top] = 1;
+        printCodes(root->right, arr, top + 1);
+    }
+    if (!root->left && !root->right) {
+        printf("%c: ", root->data);
+        for (int i = 0; i < top; i++)
+            printf("%d", arr[i]);
+        printf("\n");
+    }
+}
+
+int main() {
+    int n;
+    printf("Enter number of characters: ");
+    scanf("%d", &n);
+
+    char ch[MAX];
+    int freq[MAX];
+
+    printf("Enter characters:\n");
+    for (int i = 0; i < n; i++)
+        scanf(" %c", &ch[i]);
+
+    printf("Enter frequencies:\n");
+    for (int i = 0; i < n; i++)
+        scanf("%d", &freq[i]);
+
+    struct Node* arr[MAX];
+    int size = 0;
+
+    // Create initial nodes
+    for (int i = 0; i < n; i++) {
+        insert(arr, &size, createNode(ch[i], freq[i]));
+    }
+
+    // Build Huffman Tree
+    while (size > 1) {
+        struct Node* left = extractMin(arr, &size);
+        struct Node* right = extractMin(arr, &size);
+
+        struct Node* newNode = createNode('$', left->freq + right->freq);
+        newNode->left = left;
+        newNode->right = right;
+
+        insert(arr, &size, newNode);
+    }
+
+    int code[MAX];
+    printf("\nHuffman Codes:\n");
+    printCodes(arr[0], code, 0);
+
+    return 0;
+}

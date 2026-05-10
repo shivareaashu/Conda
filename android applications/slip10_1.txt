@@ -1,0 +1,144 @@
+Q.1] Create an application that allows the user to enter a number in the textbox named getnum. Check whether the number in the textbox getnum is Armstrong or not. Print the message using Toast control when the user clicks on the button Check.
+
+------------------------------------------------------------------------------------------------------------------------------------
+app/src/main/res/layout/activity_main.xml
+------------------------------------------------------------------------------------------------------------------------------------
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Armstrong Number Checker"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp" />
+
+    <EditText
+        android:id="@+id/getnum"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Number"
+        android:inputType="number" />
+
+    <Button
+        android:id="@+id/btnCheck"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Check"
+        android:layout_marginTop="20dp" />
+
+</LinearLayout>
+
+------------------------------------------------------------------------------------------------------------------------------------
+app/src/main/java/com/example/armstrongapp/MainActivity.java
+------------------------------------------------------------------------------------------------------------------------------------
+package com.example.armstrongapp;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText getnum;
+    Button btnCheck;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        getnum = findViewById(R.id.getnum);
+        btnCheck = findViewById(R.id.btnCheck);
+
+        btnCheck.setOnClickListener(v -> {
+
+            String numberText = getnum.getText().toString();
+
+            if (numberText.isEmpty()) {
+
+                Toast.makeText(
+                        MainActivity.this,
+                        "Please enter a number",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            int number = Integer.parseInt(numberText);
+
+            int originalNumber = number;
+            int remainder;
+            int result = 0;
+
+            while (number != 0) {
+
+                remainder = number % 10;
+
+                result = result + (remainder * remainder * remainder);
+
+                number = number / 10;
+            }
+
+            if (result == originalNumber) {
+
+                Toast.makeText(
+                        MainActivity.this,
+                        originalNumber + " is Armstrong Number",
+                        Toast.LENGTH_LONG
+                ).show();
+
+            } else {
+
+                Toast.makeText(
+                        MainActivity.this,
+                        originalNumber + " is Not Armstrong Number",
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+}
+
+------------------------------------------------------------------------------------------------------------------------------------
+app/src/main/AndroidManifest.xml
+------------------------------------------------------------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:label="Armstrong App"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>

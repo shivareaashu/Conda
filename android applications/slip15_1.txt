@@ -1,0 +1,162 @@
+Q1] Construct an Android application to accept two numbers in two EditText, with four buttons as ADD, SUB, DIV and MULT and display Result using Toast Control.
+-----------------------------------------------------------------------------------------------
+calculator\app\src\main\java\com\example\calculator\MainActivity.java
+-----------------------------------------------------------------------------------------------
+package com.example.calculator;
+
+import android.os.Bundle;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText et1, et2;
+    Button btnAdd, btnSub, btnMul, btnDiv;
+    TextView tvResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        et1 = findViewById(R.id.et1);
+        et2 = findViewById(R.id.et2);
+
+        btnAdd = findViewById(R.id.btnAdd);
+        btnSub = findViewById(R.id.btnSub);
+        btnMul = findViewById(R.id.btnMul);
+        btnDiv = findViewById(R.id.btnDiv);
+
+        tvResult = findViewById(R.id.tvResult);
+
+        btnAdd.setOnClickListener(v -> calculate('+'));
+        btnSub.setOnClickListener(v -> calculate('-'));
+        btnMul.setOnClickListener(v -> calculate('*'));
+        btnDiv.setOnClickListener(v -> calculate('/'));
+    }
+
+    private void calculate(char op) {
+
+        String s1 = et1.getText().toString();
+        String s2 = et2.getText().toString();
+
+        if (s1.isEmpty() || s2.isEmpty()) {
+            tvResult.setText("Enter both numbers");
+            return;
+        }
+
+        double a = Double.parseDouble(s1);
+        double b = Double.parseDouble(s2);
+        double result = 0;
+
+        switch (op) {
+            case '+':
+                result = a + b;
+                break;
+
+            case '-':
+                result = a - b;
+                break;
+
+            case '*':
+                result = a * b;
+                break;
+
+            case '/':
+                if (b == 0) {
+                    tvResult.setText("Cannot divide by zero");
+                    return;
+                }
+                result = a / b;
+                break;
+        }
+
+        tvResult.setText("Result: " + result);
+    }
+}
+
+-----------------------------------------------------------------------------------------------
+calculator\app\src\main\res\layout\activity_main.xml
+-----------------------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/et1"
+        android:hint="Enter first number"
+        android:inputType="numberDecimal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/et2"
+        android:hint="Enter second number"
+        android:inputType="numberDecimal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <!-- Buttons -->
+    <Button
+        android:id="@+id/btnAdd"
+        android:text="Add"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnSub"
+        android:text="Subtract"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnMul"
+        android:text="Multiply"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnDiv"
+        android:text="Divide"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/tvResult"
+        android:text="Result"
+        android:textSize="20sp"
+        android:paddingTop="20dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+</LinearLayout>
+
+-----------------------------------------------------------------------------------------------
+calculator\app\src\main\AndroidManifest.xml
+-----------------------------------------------------------------------------------------------'
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.calculator">
+
+    <application
+        android:allowBackup="true"
+        android:label="Calculator"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+        </activity>
+    </application>
+
+</manifest>

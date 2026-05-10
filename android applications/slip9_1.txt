@@ -1,0 +1,118 @@
+Q.1] Create an application that allows the user to enter a number in the textbox named „getnum‟. Check whether the number in the textbox „getnum‟ is Palindrome or not. Print the message accordingly in the label when the user clicks on the button
+„Check‟.
+----------------------------------------------------------------------------------------------
+palindrome\app\src\main\java\com\example\palindrome\MainActivity.java
+----------------------------------------------------------------------------------------------
+
+package com.example.palindrome;
+
+import androidx.appcompat.app.AppCompatActivity;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Button;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText getnum;
+    Button btnCheck;
+    TextView result;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        getnum = findViewById(R.id.getnum);
+        btnCheck = findViewById(R.id.btnCheck);
+        result = findViewById(R.id.result);
+
+        btnCheck.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                String numStr = getnum.getText().toString().trim();
+
+                // Prevent crash
+                if (numStr.isEmpty()) {
+                    result.setText("Please enter a number");
+                    return;
+                }
+
+                int num = Integer.parseInt(numStr);
+                int original = num;
+                int reverse = 0;
+
+                while (num != 0) {
+                    int digit = num % 10;
+                    reverse = reverse * 10 + digit;
+                    num = num / 10;
+                }
+
+                if (original == reverse) {
+                    result.setText("Palindrome Number");
+                } else {
+                    result.setText("Not a Palindrome");
+                }
+            }
+        });
+    }
+}
+----------------------------------------------------------------------------------------------
+palindrome\app\src\main\res\layout\activity_main.xml
+----------------------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center">
+
+    <EditText
+        android:id="@+id/getnum"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Number"
+        android:inputType="number"/>
+
+    <Button
+        android:id="@+id/btnCheck"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Check"
+        android:layout_marginTop="20dp"/>
+
+    <TextView
+        android:id="@+id/result"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="18sp"
+        android:layout_marginTop="20dp"/>
+
+</LinearLayout>
+
+----------------------------------------------------------------------------------------------
+palindrome\app\src\main\AndroidManifest.xml
+----------------------------------------------------------------------------------------------
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.palindrome">
+
+    <application
+        android:allowBackup="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+        </activity>
+
+    </application>
+</manifest>

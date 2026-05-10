@@ -1,0 +1,59 @@
+*** Write a program to implement Sum of Subset by Backtracking.***
+
+#include <stdio.h>
+
+#define MAX 50
+
+int w[MAX], x[MAX];
+int n, target;
+
+// Function to print subset
+void printSubset() {
+    printf("{ ");
+    for (int i = 0; i < n; i++) {
+        if (x[i] == 1)
+            printf("%d ", w[i]);
+    }
+    printf("}\n");
+}
+
+// Backtracking function
+void sumOfSubsets(int s, int k, int r) {
+    x[k] = 1;
+
+    // Include current element
+    if (s + w[k] == target) {
+        printSubset();
+    }
+    else if (s + w[k] + w[k + 1] <= target) {
+        sumOfSubsets(s + w[k], k + 1, r - w[k]);
+    }
+
+    // Exclude current element
+    if ((s + r - w[k] >= target) && (s + w[k + 1] <= target)) {
+        x[k] = 0;
+        sumOfSubsets(s, k + 1, r - w[k]);
+    }
+}
+
+int main() {
+    int total = 0;
+
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    printf("Enter elements (sorted in ascending order):\n");
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &w[i]);
+        total += w[i];
+    }
+
+    printf("Enter target sum: ");
+    scanf("%d", &target);
+
+    printf("\nSubsets with sum %d:\n", target);
+
+    sumOfSubsets(0, 0, total);
+
+    return 0;
+}

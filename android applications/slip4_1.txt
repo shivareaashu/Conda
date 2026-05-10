@@ -1,0 +1,90 @@
+Q.1) Construct image switcher using setFactory().
+------------------------------------------------------------------------------------------
+
+imageswitcher\app\src\main\java\com\example\imageswitcher\MainActivity.java
+------------------------------------------------------------------------------------------
+package com.example.imageswitcher;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageSwitcher;
+import android.widget.ImageView;
+import android.widget.ViewSwitcher;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    ImageSwitcher imageSwitcher;
+    Button btnNext;
+
+    int[] images = {
+            R.drawable.image1,
+            R.drawable.image2,
+            R.drawable.image3,
+    };
+
+    int index = 0;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        imageSwitcher = findViewById(R.id.imageSwitcher);
+        btnNext = findViewById(R.id.btnNext);
+
+        // 🔥 setFactory() implementation
+        imageSwitcher.setFactory(new ViewSwitcher.ViewFactory() {
+            @Override
+            public View makeView() {
+                ImageView imageView = new ImageView(getApplicationContext());
+                imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                imageView.setLayoutParams(
+                        new ImageSwitcher.LayoutParams(
+                                ImageSwitcher.LayoutParams.MATCH_PARENT,
+                                ImageSwitcher.LayoutParams.MATCH_PARENT
+                        )
+                );
+                return imageView;
+            }
+        });
+
+        // Set first image
+        imageSwitcher.setImageResource(images[index]);
+
+        btnNext.setOnClickListener(v -> {
+            index = (index + 1) % images.length;
+            imageSwitcher.setImageResource(images[index]);
+        });
+    }
+}
+
+
+
+
+
+
+------------------------------------------------------------------------------------------
+imageswitcher\app\src\main\AndroidManifest.xml
+-------------------------------------------------------------------------------------------
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.imageswitcher">
+
+    <application
+        android:label="ImageSwitcher"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+        </activity>
+    </application>
+
+</manifest>
