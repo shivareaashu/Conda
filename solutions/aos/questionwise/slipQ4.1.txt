@@ -1,0 +1,42 @@
+/* Q1. Write a C program to find whether a given files passed through command line
+   arguments are present in current directory or not. [10] */
+
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+
+int main(int argc, char *argv[])
+{
+    DIR *dp;
+    struct dirent *ep;
+    int i, found;
+
+    if (argc < 2) {
+        printf("Usage: %s file1 file2 ...\n", argv[0]);
+        return 1;
+    }
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    for (i = 1; i < argc; i++) {
+        found = 0;
+        rewinddir(dp);
+        while ((ep = readdir(dp)) != NULL) {
+            if (strcmp(ep->d_name, argv[i]) == 0) {
+                found = 1;
+                break;
+            }
+        }
+        if (found)
+            printf("%s is present in current directory\n", argv[i]);
+        else
+            printf("%s is NOT present in current directory\n", argv[i]);
+    }
+
+    closedir(dp);
+    return 0;
+}

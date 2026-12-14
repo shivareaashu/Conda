@@ -1,0 +1,60 @@
+/* Q1. Write a C program to get and set the resource limits such as files, memory
+   associated with a process [10] */
+
+#include <stdio.h>
+#include <sys/resource.h>
+
+void print_val(rlim_t v)
+{
+    if (v == RLIM_INFINITY)
+        printf("%-14s", "unlimited");
+    else
+        printf("%-14lu", (unsigned long)v);
+}
+
+void show(char *name, int res)
+{
+    struct rlimit r;
+
+    getrlimit(res, &r);
+    printf("%-24s soft = ", name);
+    print_val(r.rlim_cur);
+    printf(" hard = ");
+    print_val(r.rlim_max);
+    printf("\n");
+}
+
+void show_all()
+{
+    show("Max open files", RLIMIT_NOFILE);
+    show("Max file size (bytes)", RLIMIT_FSIZE);
+    show("Max memory (bytes)", RLIMIT_AS);
+    show("Max stack size (bytes)", RLIMIT_STACK);
+}
+
+int main()
+{
+    struct rlimit r;
+
+    printf("---- Limits before setrlimit ----\n");
+    show_all();
+
+    getrlimit(RLIMIT_NOFILE, &r);
+    r.rlim_cur = 50;
+    if (setrlimit(RLIMIT_NOFILE, &r) == -1)
+        perror("setrlimit NOFILE");
+
+    getrlimit(RLIMIT_FSIZE, &r);
+    r.rlim_cur = 1024 * 1024;
+    if (setrlimit(RLIMIT_FSIZE, &r) == -1)
+        perror("setrlimit FSIZE");
+
+    getrlimit(RLIMIT_AS, &r);
+    r.rlim_cur = 1024L * 1024 * 1024;
+    if (setrlimit(RLIMIT_AS, &r) == -1)
+        perror("setrlimit AS");
+
+    printf("\n---- Limits after setrlimit ----\n");
+    show_all();
+    return 0;
+}

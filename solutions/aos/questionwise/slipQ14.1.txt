@@ -1,0 +1,36 @@
+/* Q1. Display all the files from current directory whose size is greater that n
+   Bytes Where n is accept from user. [10] */
+
+#include <stdio.h>
+#include <dirent.h>
+#include <sys/stat.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    struct stat st;
+    long n;
+    int count = 0;
+
+    printf("Enter size n (in bytes): ");
+    scanf("%ld", &n);
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    printf("Files larger than %ld bytes:\n", n);
+    while ((ep = readdir(dp)) != NULL) {
+        if (stat(ep->d_name, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > n) {
+            printf("%-25s %ld bytes\n", ep->d_name, (long)st.st_size);
+            count++;
+        }
+    }
+    closedir(dp);
+
+    printf("Total: %d file(s)\n", count);
+    return 0;
+}

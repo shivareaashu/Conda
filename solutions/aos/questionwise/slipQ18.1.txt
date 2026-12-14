@@ -1,0 +1,37 @@
+/* Q1. Write a C program to find whether a given file is present in current
+   directory or not [10] */
+
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    char name[256];
+    int found = 0;
+
+    printf("Enter file name: ");
+    scanf("%255s", name);
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    while ((ep = readdir(dp)) != NULL) {
+        if (strcmp(ep->d_name, name) == 0) {
+            found = 1;
+            break;
+        }
+    }
+    closedir(dp);
+
+    if (found)
+        printf("%s is present in current directory\n", name);
+    else
+        printf("%s is not present in current directory\n", name);
+    return 0;
+}

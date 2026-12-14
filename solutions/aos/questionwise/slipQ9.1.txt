@@ -1,0 +1,27 @@
+/* Q1. Generate parent process to write unnamed pipe and will read from it [10] */
+
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+int main()
+{
+    int fd[2], n;
+    char msg[] = "Hello, parent wrote this into the pipe";
+    char buf[100];
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        return 1;
+    }
+
+    write(fd[1], msg, strlen(msg) + 1);
+    printf("Parent wrote : %s\n", msg);
+
+    n = read(fd[0], buf, sizeof(buf));
+    printf("Parent read  : %s (%d bytes)\n", buf, n);
+
+    close(fd[0]);
+    close(fd[1]);
+    return 0;
+}

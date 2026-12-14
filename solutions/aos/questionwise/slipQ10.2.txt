@@ -1,0 +1,40 @@
+/* Q2. Generate parent process to write unnamed pipe and will write into it. Also
+   generate child process which will read from pipe [16] */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+    char msg[100], buf[100];
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    if (fork() == 0) {
+        close(fd[1]);
+        read(fd[0], buf, sizeof(buf));
+        printf("Child read from pipe  : %s\n", buf);
+        close(fd[0]);
+        exit(0);
+    }
+
+    close(fd[0]);
+    printf("Enter a message: ");
+    fgets(msg, sizeof(msg), stdin);
+    msg[strcspn(msg, "\n")] = '\0';
+
+    printf("Parent writing to pipe: %s\n", msg);
+    fflush(stdout);
+    write(fd[1], msg, strlen(msg) + 1);
+    close(fd[1]);
+
+    wait(NULL);
+    return 0;
+}

@@ -1,0 +1,41 @@
+/* Q2. Write a C program which receives file names as command line arguments and
+   display those filenames in ascending order according to their sizes. (e.g $
+   a.out a.txt b.txt c.txt, ...) [16] */
+
+#include <stdio.h>
+#include <sys/stat.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat st;
+    char *name[100], *tn;
+    long size[100], ts;
+    int n = 0, i, j;
+
+    if (argc < 2) {
+        printf("Usage: %s file1 file2 ...\n", argv[0]);
+        return 1;
+    }
+
+    for (i = 1; i < argc && n < 100; i++) {
+        if (stat(argv[i], &st) == -1) {
+            perror(argv[i]);
+            continue;
+        }
+        name[n] = argv[i];
+        size[n] = st.st_size;
+        n++;
+    }
+
+    for (i = 0; i < n - 1; i++)
+        for (j = 0; j < n - 1 - i; j++)
+            if (size[j] > size[j + 1]) {
+                ts = size[j]; size[j] = size[j + 1]; size[j + 1] = ts;
+                tn = name[j]; name[j] = name[j + 1]; name[j + 1] = tn;
+            }
+
+    printf("Files in ascending order of size:\n");
+    for (i = 0; i < n; i++)
+        printf("%-20s %ld bytes\n", name[i], size[i]);
+    return 0;
+}

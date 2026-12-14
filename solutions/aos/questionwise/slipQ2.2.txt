@@ -1,0 +1,23 @@
+/* Q2. Write a C program that catches the ctrl-c (SIGINT) signal for the first time
+   and display the appropriate message and exits on pressing ctrl-c again. [16] */
+
+#include <stdio.h>
+#include <unistd.h>
+#include <signal.h>
+
+void handler(int sig)
+{
+    printf("\nCaught Ctrl-C (signal %d). Press Ctrl-C again to exit.\n", sig);
+    signal(SIGINT, SIG_DFL);
+}
+
+int main()
+{
+    signal(SIGINT, handler);
+    printf("Program running (pid %d). Press Ctrl-C...\n", getpid());
+
+    while (1)
+        pause();
+
+    return 0;
+}

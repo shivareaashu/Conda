@@ -1,0 +1,31 @@
+/* Q1. Read the current directory and display the name of the files, no of files in
+   current directory [10] */
+
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    int count = 0;
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    printf("Files in current directory:\n");
+    while ((ep = readdir(dp)) != NULL) {
+        if (strcmp(ep->d_name, ".") == 0 || strcmp(ep->d_name, "..") == 0)
+            continue;
+        printf("%s\n", ep->d_name);
+        count++;
+    }
+    closedir(dp);
+
+    printf("\nTotal number of files: %d\n", count);
+    return 0;
+}

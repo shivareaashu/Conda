@@ -1,0 +1,41 @@
+/* Q2. Write a C program to send SIGALRM signal by child process to parent process
+   and parent process make a provision to catch the signal and display alarm is
+   fired. (Use Kill, fork, signal and sleep system call) [16] */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+
+void alarm_handler(int sig)
+{
+    printf("Parent: Alarm is fired! (got signal %d)\n", sig);
+}
+
+int main()
+{
+    pid_t pid;
+
+    signal(SIGALRM, alarm_handler);
+
+    pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        exit(1);
+    }
+
+    if (pid == 0) {
+        printf("Child: sleeping for 3 seconds\n");
+        sleep(3);
+        printf("Child: sending SIGALRM to parent %d\n", getppid());
+        kill(getppid(), SIGALRM);
+        exit(0);
+    }
+
+    printf("Parent: waiting for signal from child %d\n", pid);
+    pause();
+    wait(NULL);
+    printf("Parent: child finished, bye\n");
+    return 0;
+}

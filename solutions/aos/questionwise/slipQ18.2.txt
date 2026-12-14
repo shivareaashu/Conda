@@ -1,0 +1,38 @@
+/* Q2. Write a C program to create an unnamed pipe. The child process will write
+   following three messages to pipe and parent process display it. Message1 =
+   "Hello World", Message2 = "Hello SPPU", Message3 = "Linux is Funny" [16] */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+#define SIZE 20
+
+int main()
+{
+    char msg[3][SIZE] = {"Hello World", "Hello SPPU", "Linux is Funny"};
+    char buf[SIZE];
+    int fd[2], i;
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    if (fork() == 0) {
+        close(fd[0]);
+        for (i = 0; i < 3; i++)
+            write(fd[1], msg[i], SIZE);
+        close(fd[1]);
+        exit(0);
+    }
+
+    close(fd[1]);
+    for (i = 1; read(fd[0], buf, SIZE) > 0; i++)
+        printf("Message%d = %s\n", i, buf);
+    close(fd[0]);
+
+    wait(NULL);
+    return 0;
+}
