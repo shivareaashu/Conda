@@ -1,0 +1,230 @@
+Q1. Write a Java Program to implement command pattern to test Remote Control [13]
+
+Q2. Write a program to get temperature notification using Arduino. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as RemoteTest.java)
+------------------------------------
+
+interface Command {
+    void execute();
+}
+
+// receivers
+class Light {
+    void on() {
+        System.out.println("Light is ON");
+    }
+
+    void off() {
+        System.out.println("Light is OFF");
+    }
+}
+
+class GarageDoor {
+    void up() {
+        System.out.println("Garage door is OPEN");
+    }
+}
+
+class Stereo {
+    void on() {
+        System.out.println("Stereo is ON");
+    }
+
+    void setCD() {
+        System.out.println("Stereo is set for CD");
+    }
+
+    void setVolume(int v) {
+        System.out.println("Stereo volume is " + v);
+    }
+}
+
+// commands
+class LightOnCommand implements Command {
+    Light light;
+
+    LightOnCommand(Light light) {
+        this.light = light;
+    }
+
+    public void execute() {
+        light.on();
+    }
+}
+
+class LightOffCommand implements Command {
+    Light light;
+
+    LightOffCommand(Light light) {
+        this.light = light;
+    }
+
+    public void execute() {
+        light.off();
+    }
+}
+
+class GarageDoorUpCommand implements Command {
+    GarageDoor door;
+
+    GarageDoorUpCommand(GarageDoor door) {
+        this.door = door;
+    }
+
+    public void execute() {
+        door.up();
+    }
+}
+
+class StereoOnWithCDCommand implements Command {
+    Stereo stereo;
+
+    StereoOnWithCDCommand(Stereo stereo) {
+        this.stereo = stereo;
+    }
+
+    public void execute() {
+        stereo.on();
+        stereo.setCD();
+        stereo.setVolume(11);
+    }
+}
+
+// invoker
+class RemoteControl {
+    Command[] slot = new Command[4];
+
+    void setCommand(int n, Command c) {
+        slot[n] = c;
+    }
+
+    void pressButton(int n) {
+        System.out.println("Button " + n + " pressed");
+        if (slot[n] != null)
+            slot[n].execute();
+    }
+}
+
+public class RemoteTest {
+    public static void main(String[] args) {
+        Light light = new Light();
+        GarageDoor door = new GarageDoor();
+        Stereo stereo = new Stereo();
+
+        RemoteControl remote = new RemoteControl();
+        remote.setCommand(0, new LightOnCommand(light));
+        remote.setCommand(1, new LightOffCommand(light));
+        remote.setCommand(2, new GarageDoorUpCommand(door));
+        remote.setCommand(3, new StereoOnWithCDCommand(stereo));
+
+        for (int i = 0; i < 4; i++)
+            remote.pressButton(i);
+    }
+}
+
+
+Q2 Answer  (save as slip6_q2.ino)
+---------------------------------
+
+Connections:
+  LM35 (flat side towards you): left leg -> 5V, middle leg -> A0, right leg -> GND
+  Buzzer + -> pin 8, Buzzer - -> GND
+  LED long leg -> pin 13 through 220 ohm resistor, short leg -> GND
+
+int sensor = A0;
+int buzzer = 8;
+int led = 13;
+float limit = 30;
+
+void setup() {
+  pinMode(buzzer, OUTPUT);
+  pinMode(led, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // LM35 gives 10 mV for every 1 degree
+  int value = analogRead(sensor);
+  float temp = value * 5.0 * 100 / 1024;
+
+  Serial.print("Temperature: ");
+  Serial.print(temp);
+  Serial.println(" C");
+
+  if (temp > limit) {
+    Serial.println("Notification: Temperature is high!");
+    digitalWrite(led, HIGH);
+    digitalWrite(buzzer, HIGH);
+  } else {
+    digitalWrite(led, LOW);
+    digitalWrite(buzzer, LOW);
+  }
+  delay(2000);
+}
+
+
+If the lab has DHT11 sensor in place of LM35:
+  1. Connect DHT11 VCC to 5V, GND to GND and DATA to pin 2.
+  2. Install DHT sensor library (by Adafruit) from Sketch > Include Library > Manage Libraries.
+  3. In place of  int sensor = A0;  write these two lines:
+       #include <DHT.h>
+       DHT dht(2, DHT11);
+  4. Add this line in setup():
+       dht.begin();
+  5. In loop(), in place of the comment and the two lines after it, write:
+       float temp = dht.readTemperature();
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip6 && cd ~/slip6
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano RemoteTest.java
+   Compile and run it:
+     javac RemoteTest.java
+     java RemoteTest
+   Output:
+     Button 0 pressed
+     Light is ON
+     Button 1 pressed
+     Light is OFF
+     Button 2 pressed
+     Garage door is OPEN
+     Button 3 pressed
+     Stereo is ON
+     Stereo is set for CD
+     Stereo volume is 11
+
+4. Q2 - make the connections given above. Connect the USB cable at the end.
+
+5. Open Arduino IDE, File > New, delete what is there, paste the Q2 code, save as slip6_q2.
+   If Arduino IDE is not there:  sudo apt install arduino
+
+6. Select the board and port:
+     Tools > Board > Arduino Uno
+     Tools > Port  > /dev/ttyACM0 (or /dev/ttyUSB0)
+   If upload gives permission denied, run this in Terminal, then log out and log in again:
+     sudo usermod -a -G dialout $USER
+
+7. Click Upload (arrow button) and wait for Done uploading.
+
+8. Open Tools > Serial Monitor and select 9600 baud in it.
+   Output will be like this, the values will be different:
+     Temperature: 26.86 C
+     Temperature: 34.18 C
+     Notification: Temperature is high!
+   Hold the sensor between two fingers to increase the temperature. If the room is cool,
+   write a smaller value in limit (for example 28). Above the limit the message comes and
+   the LED and buzzer are ON.

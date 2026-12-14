@@ -1,0 +1,160 @@
+Q1. Write a Java Program to implement Adapter pattern for Enumeration iterator [13]
+
+Q2. Write a program to connect with the available Wi-Fi using Arduino. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as EnumerationTest.java)
+-----------------------------------------
+
+import java.util.*;
+
+// adapter - makes an old Enumeration work like an Iterator
+class EnumerationIterator implements Iterator<String> {
+    Enumeration<String> en;
+
+    public EnumerationIterator(Enumeration<String> en) {
+        this.en = en;
+    }
+
+    public boolean hasNext() {
+        return en.hasMoreElements();
+    }
+
+    public String next() {
+        return en.nextElement();
+    }
+
+    // Enumeration is read only, so remove is not possible
+    public void remove() {
+        throw new UnsupportedOperationException("remove not supported");
+    }
+}
+
+public class EnumerationTest {
+    public static void main(String[] args) {
+        Vector<String> v = new Vector<String>();
+        v.add("Pune");
+        v.add("Nashik");
+        v.add("Mumbai");
+        v.add("Nagpur");
+
+        Iterator<String> it = new EnumerationIterator(v.elements());
+        System.out.println("Elements using Iterator :");
+        while (it.hasNext())
+            System.out.println(it.next());
+
+        try {
+            it.remove();
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Error : " + e.getMessage());
+        }
+    }
+}
+
+
+Q2 Answer  (save as slip5_q2.ino)
+---------------------------------
+
+Arduino Uno has no Wi-Fi, so NodeMCU (ESP8266) board is used. For ESP32 board only the first
+line changes, the rest is same:
+  #include <WiFi.h>
+
+Connections:
+  Only the NodeMCU board and a USB cable, nothing else is needed.
+
+#include <ESP8266WiFi.h>
+
+const char* ssid = "YourWiFiName";
+const char* password = "YourPassword";
+
+void setup() {
+  Serial.begin(115200);
+  delay(100);
+  Serial.println();
+  Serial.print("Connecting to ");
+  Serial.println(ssid);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+
+  // wait up to 20 seconds
+  int count = 0;
+  while (WiFi.status() != WL_CONNECTED && count < 40) {
+    delay(500);
+    Serial.print(".");
+    count++;
+  }
+  Serial.println();
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("Wi-Fi connected");
+    Serial.print("IP address: ");
+    Serial.println(WiFi.localIP());
+    Serial.print("Signal: ");
+    Serial.print(WiFi.RSSI());
+    Serial.println(" dBm");
+  } else {
+    Serial.println("Not connected, check the Wi-Fi name and password");
+  }
+}
+
+void loop() {
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip5 && cd ~/slip5
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano EnumerationTest.java
+   Compile and run it:
+     javac EnumerationTest.java
+     java EnumerationTest
+   Output:
+     Elements using Iterator :
+     Pune
+     Nashik
+     Mumbai
+     Nagpur
+     Error : remove not supported
+
+4. Q2 - open Arduino IDE and add the NodeMCU board (only first time, needs internet):
+   File > Preferences > Additional boards manager URLs, paste this and press OK:
+     https://arduino.esp8266.com/stable/package_esp8266com_index.json
+   Then Tools > Board > Boards Manager, search esp8266 and click Install.
+   For ESP32 use this URL and install esp32 (by Espressif):
+     https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+5. File > New, delete what is there, paste the Q2 code and save it as slip5_q2.
+   Write your own Wi-Fi name and password in the two lines at the top (mobile hotspot also
+   works).
+
+6. Connect the board with USB cable and select:
+     Tools > Board > NodeMCU 1.0 (ESP-12E Module)
+     Tools > Port  > /dev/ttyUSB0
+   If upload gives permission denied, run this in Terminal, then log out and log in again:
+     sudo usermod -a -G dialout $USER
+
+7. Click Upload (arrow button) and wait for Done uploading.
+
+8. Open Tools > Serial Monitor and select 115200 baud in it.
+   Some strange letters at the start are normal.
+   Output will be like this, the values will be different:
+     Connecting to YourWiFiName
+     ..
+     Wi-Fi connected
+     IP address: 192.168.1.35
+     Signal: -48 dBm
+   If nothing is seen, press the RST button of the board.
+   It works only with 2.4 GHz Wi-Fi. If it does not connect, in mobile hotspot settings
+   select 2.4 GHz.

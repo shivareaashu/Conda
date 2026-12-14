@@ -1,0 +1,170 @@
+Q1. Write a Java Program to implement an Adapter design pattern in mobile charger. Define
+    two classes - Volt (to measure volts) and Socket (producing constant volts of 120V).
+    Build an adapter that can produce 3 volts, 12 volts and default 120 volts. Implements
+    Adapter pattern using Class Adapter [13]
+
+Q2. Write a program to measure the distance using ultrasonic sensor and make LED blink using
+    Arduino. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as ChargerTest.java)
+-------------------------------------
+
+class Volt {
+    private int volts;
+
+    Volt(int v) {
+        volts = v;
+    }
+
+    int getVolts() {
+        return volts;
+    }
+}
+
+// always gives 120 volts
+class Socket {
+    Volt getVolt() {
+        return new Volt(120);
+    }
+}
+
+interface SocketAdapter {
+    Volt get120Volt();
+    Volt get12Volt();
+    Volt get3Volt();
+}
+
+// class adapter - uses inheritance
+class SocketClassAdapter extends Socket implements SocketAdapter {
+    public Volt get120Volt() {
+        return getVolt();
+    }
+
+    public Volt get12Volt() {
+        return convert(getVolt(), 10);
+    }
+
+    public Volt get3Volt() {
+        return convert(getVolt(), 40);
+    }
+
+    private Volt convert(Volt v, int n) {
+        return new Volt(v.getVolts() / n);
+    }
+}
+
+public class ChargerTest {
+    static Volt getVolt(SocketAdapter s, int n) {
+        switch (n) {
+            case 3:
+                return s.get3Volt();
+            case 12:
+                return s.get12Volt();
+            default:
+                return s.get120Volt();
+        }
+    }
+
+    public static void main(String[] args) {
+        SocketAdapter adapter = new SocketClassAdapter();
+        System.out.println("Mobile charger needs 3 volts  : " + getVolt(adapter, 3).getVolts() + " V");
+        System.out.println("Car charger needs 12 volts    : " + getVolt(adapter, 12).getVolts() + " V");
+        System.out.println("Default output of the adapter : " + getVolt(adapter, 120).getVolts() + " V");
+    }
+}
+
+
+Q2 Answer  (save as slip13_q2.ino)
+----------------------------------
+
+Connections:
+  HC-SR04 VCC  -> 5V
+  HC-SR04 GND  -> GND
+  HC-SR04 Trig -> pin 9
+  HC-SR04 Echo -> pin 10
+  LED long leg -> pin 13 through 220 ohm resistor, short leg -> GND
+  (LED on the board is also on pin 13, so it works without the outside LED)
+
+int trig = 9;
+int echo = 10;
+int led = 13;
+
+void setup() {
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+  pinMode(led, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // send a 10 microsecond pulse
+  digitalWrite(trig, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+
+  // time taken by the sound to go and come back
+  long duration = pulseIn(echo, HIGH);
+  float distance = duration * 0.034 / 2;
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // blink the LED if object is nearer than 20 cm
+  if (distance > 0 && distance < 20) {
+    digitalWrite(led, HIGH);
+    delay(200);
+    digitalWrite(led, LOW);
+    delay(200);
+  } else {
+    digitalWrite(led, LOW);
+    delay(400);
+  }
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip13 && cd ~/slip13
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano ChargerTest.java
+   Compile and run it:
+     javac ChargerTest.java
+     java ChargerTest
+   Output:
+     Mobile charger needs 3 volts  : 3 V
+     Car charger needs 12 volts    : 12 V
+     Default output of the adapter : 120 V
+
+4. Q2 - make the connections given above. Connect the USB cable at the end.
+
+5. Open Arduino IDE, File > New, delete what is there, paste the Q2 code, save as slip13_q2.
+   If Arduino IDE is not there:  sudo apt install arduino
+
+6. Select the board and port:
+     Tools > Board > Arduino Uno
+     Tools > Port  > /dev/ttyACM0 (or /dev/ttyUSB0)
+   If upload gives permission denied, run this in Terminal, then log out and log in again:
+     sudo usermod -a -G dialout $USER
+
+7. Click Upload (arrow button) and wait for Done uploading.
+
+8. Open Tools > Serial Monitor and select 9600 baud in it.
+   Output will be like this, the values will be different:
+     Distance: 49.98 cm
+     Distance: 10.00 cm
+   Move your hand in front of the sensor. The LED blinks when it is nearer than 20 cm.
+   If it always shows 0.00, check the wires of Trig and Echo.

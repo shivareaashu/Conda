@@ -1,0 +1,321 @@
+Q1. Design simple HR Application using Spring Framework [13]
+
+Q2. Write python programs on Pi: a) Read your name and print Hello message with name b) Read
+    two numbers and print their sum, difference, product and division. c) Word and character
+    count of a given string. d) Area of a given shape (rectangle, triangle and circle)
+    reading shape and appropriate values from standard input. [13]
+
+Viva [4]
+
+
+Q1 Answer  (4 files: Employee.java, HRService.java, HRApp.java, beans.xml)
+--------------------------------------------------------------------------
+
+File: Employee.java
+
+public class Employee {
+    private int id;
+    private String name;
+    private String dept;
+    private double salary;
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getDept() { return dept; }
+    public void setDept(String dept) { this.dept = dept; }
+
+    public double getSalary() { return salary; }
+    public void setSalary(double salary) { this.salary = salary; }
+
+    public String toString() {
+        return id + "\t" + name + "\t" + dept + "\t" + salary;
+    }
+}
+
+
+File: HRService.java
+
+import java.util.List;
+
+public class HRService {
+    private List<Employee> employees;
+
+    // list of employees is injected by Spring
+    public void setEmployees(List<Employee> employees) {
+        this.employees = employees;
+    }
+
+    public void addEmployee(Employee e) {
+        employees.add(e);
+        System.out.println("\nEmployee added : " + e.getName());
+    }
+
+    public Employee findEmployee(int id) {
+        for (Employee e : employees)
+            if (e.getId() == id)
+                return e;
+        return null;
+    }
+
+    public void raiseSalary(int id, double percent) {
+        Employee e = findEmployee(id);
+        if (e == null) {
+            System.out.println("\nEmployee " + id + " not found");
+            return;
+        }
+        e.setSalary(e.getSalary() + e.getSalary() * percent / 100);
+        System.out.println("\nSalary of " + e.getName() + " raised by " + percent + "%");
+    }
+
+    public void removeEmployee(int id) {
+        Employee e = findEmployee(id);
+        if (employees.remove(e))
+            System.out.println("\nEmployee removed : " + e.getName());
+    }
+
+    public void showAll() {
+        System.out.println("Id\tName\tDept\tSalary");
+        for (Employee e : employees)
+            System.out.println(e);
+    }
+}
+
+
+File: HRApp.java
+
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class HRApp {
+    public static void main(String[] args) {
+        ApplicationContext context = new ClassPathXmlApplicationContext("beans.xml");
+        HRService hr = (HRService) context.getBean("hrService");
+
+        System.out.println("HR Application");
+        hr.showAll();
+
+        Employee e = (Employee) context.getBean("newEmp");
+        e.setId(103);
+        e.setName("Rahul");
+        e.setDept("HR");
+        e.setSalary(30000);
+        hr.addEmployee(e);
+        hr.showAll();
+
+        hr.raiseSalary(102, 10);
+        hr.removeEmployee(101);
+        hr.showAll();
+    }
+}
+
+
+File: beans.xml
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="emp1" class="Employee">
+        <property name="id" value="101"/>
+        <property name="name" value="Amit"/>
+        <property name="dept" value="Sales"/>
+        <property name="salary" value="25000"/>
+    </bean>
+
+    <bean id="emp2" class="Employee">
+        <property name="id" value="102"/>
+        <property name="name" value="Neha"/>
+        <property name="dept" value="IT"/>
+        <property name="salary" value="40000"/>
+    </bean>
+
+    <!-- new object every time -->
+    <bean id="newEmp" class="Employee" scope="prototype"/>
+
+    <bean id="hrService" class="HRService">
+        <property name="employees">
+            <list>
+                <ref bean="emp1"/>
+                <ref bean="emp2"/>
+            </list>
+        </property>
+    </bean>
+</beans>
+
+
+Q2 Answer  (save as slip9_q2a.py, slip9_q2b.py, ...)
+----------------------------------------------------
+
+a) Print Hello message with name  (save as slip9_q2a.py)
+
+name = input("Enter your name : ")
+print("Hello", name)
+
+
+b) Sum, difference, product and division  (save as slip9_q2b.py)
+
+a = float(input("Enter first number  : "))
+b = float(input("Enter second number : "))
+
+print("Sum        =", a + b)
+print("Difference =", a - b)
+print("Product    =", a * b)
+if b == 0:
+    print("Division is not possible, second number is 0")
+else:
+    print("Division   =", a / b)
+
+
+c) Word and character count  (save as slip9_q2c.py)
+
+s = input("Enter a string : ")
+
+print("Words      :", len(s.split()))
+print("Characters :", len(s))
+print("Characters without spaces :", len(s.replace(" ", "")))
+
+
+d) Area of rectangle, triangle and circle  (save as slip9_q2d.py)
+
+import math
+
+shape = input("Enter shape (rectangle / triangle / circle) : ").lower()
+
+if shape == "rectangle":
+    l = float(input("Enter length  : "))
+    b = float(input("Enter breadth : "))
+    print("Area of rectangle =", l * b)
+elif shape == "triangle":
+    b = float(input("Enter base   : "))
+    h = float(input("Enter height : "))
+    print("Area of triangle =", 0.5 * b * h)
+elif shape == "circle":
+    r = float(input("Enter radius : "))
+    print("Area of circle =", round(math.pi * r * r, 2))
+else:
+    print("Wrong shape")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip9 && cd ~/slip9
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - make a folder lib and copy the 6 Spring jar files in it (write the path where your
+   jars are):
+     mkdir lib
+     cp ~/Downloads/spring-jars/*.jar lib/
+     ls lib
+   It should show spring-aop, spring-beans, spring-context, spring-core, spring-expression
+   and spring-jcl.
+   If you don't have the jars, download them (needs internet):
+     cd lib
+     for j in core beans context expression aop jcl; do
+     wget https://repo1.maven.org/maven2/org/springframework/spring-$j/5.3.39/spring-$j-5.3.39.jar
+     done
+     cd ..
+
+4. Create the 4 files one by one, paste the code of each file, save with Ctrl+O and Enter,
+   exit with Ctrl+X:
+     nano Employee.java
+     nano HRService.java
+     nano HRApp.java
+     nano beans.xml
+
+5. Compile and run it:
+     javac -cp "lib/*" *.java
+     java -cp "lib/*:." HRApp
+   Output:
+     HR Application
+     Id	Name	Dept	Salary
+     101	Amit	Sales	25000.0
+     102	Neha	IT	40000.0
+
+     Employee added : Rahul
+     Id	Name	Dept	Salary
+     101	Amit	Sales	25000.0
+     102	Neha	IT	40000.0
+     103	Rahul	HR	30000.0
+
+     Salary of Neha raised by 10.0%
+
+     Employee removed : Amit
+     Id	Name	Dept	Salary
+     102	Neha	IT	44000.0
+     103	Rahul	HR	30000.0
+   In Eclipse: make a Java Project, put the 4 files in src, right click on the project >
+   Build Path > Configure Build Path > Libraries > Classpath > Add External JARs, select the
+   6 jars and run HRApp.
+
+6. Q2 - start the Raspberry Pi, open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip9 && cd ~/slip9
+   (These programs also run on the Ubuntu PC in the same way.)
+
+7. a) create the program, paste the code of part a, save with Ctrl+O and Enter, exit with
+   Ctrl+X:
+     nano slip9_q2a.py
+   Run it:
+     python3 slip9_q2a.py
+   Output:
+     Enter your name : Amit
+     Hello Amit
+
+8. b) create the program, paste the code of part b, save and exit the same way:
+     nano slip9_q2b.py
+   Run it:
+     python3 slip9_q2b.py
+   Output:
+     Enter first number  : 12
+     Enter second number : 5
+     Sum        = 17.0
+     Difference = 7.0
+     Product    = 60.0
+     Division   = 2.4
+
+     Enter first number  : 12
+     Enter second number : 0
+     Sum        = 12.0
+     Difference = 12.0
+     Product    = 0.0
+     Division is not possible, second number is 0
+
+9. c) create the program, paste the code of part c, save and exit the same way:
+     nano slip9_q2c.py
+   Run it:
+     python3 slip9_q2c.py
+   Output:
+     Enter a string : Raspberry Pi is a small computer
+     Words      : 6
+     Characters : 32
+     Characters without spaces : 27
+
+10. d) create the program, paste the code of part d, save and exit the same way:
+     nano slip9_q2d.py
+   Run it:
+     python3 slip9_q2d.py
+   Output:
+     Enter shape (rectangle / triangle / circle) : rectangle
+     Enter length  : 5
+     Enter breadth : 4
+     Area of rectangle = 20.0
+
+     Enter shape (rectangle / triangle / circle) : triangle
+     Enter base   : 6
+     Enter height : 3
+     Area of triangle = 9.0
+
+     Enter shape (rectangle / triangle / circle) : circle
+     Enter radius : 7
+     Area of circle = 153.94

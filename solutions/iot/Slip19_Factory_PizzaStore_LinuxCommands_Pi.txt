@@ -1,0 +1,242 @@
+Q1. Write a Java Program to implement Factory method for Pizza Store with createPizza(),
+    orederPizza(), prepare(), Bake(), cut(), box(). Use this to create variety of pizza's
+    like NyStyleCheesePizza, ChicagoStyleCheesePizza etc. [13]
+
+Q2. Start Raspberry Pi and execute various Linux commands in command terminal window: ls,
+    cd, touch, mv, rm, man, mkdir, rmdir, tar, gzip, cat, more, less, ps, sudo, cron, chown,
+    chgrp, ping etc. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as PizzaTest.java)
+-----------------------------------
+
+abstract class Pizza {
+    String name;
+    String dough;
+    String sauce;
+
+    void prepare() {
+        System.out.println("Preparing " + name);
+        System.out.println("Adding " + dough + " and " + sauce);
+    }
+
+    void bake() {
+        System.out.println("Bake for 25 minutes at 350 degree");
+    }
+
+    void cut() {
+        System.out.println("Cutting the pizza into diagonal slices");
+    }
+
+    void box() {
+        System.out.println("Put the pizza in box");
+    }
+}
+
+class NYStyleCheesePizza extends Pizza {
+    NYStyleCheesePizza() {
+        name = "NY Style Cheese Pizza";
+        dough = "thin crust dough";
+        sauce = "marinara sauce";
+    }
+}
+
+class NYStyleVeggiePizza extends Pizza {
+    NYStyleVeggiePizza() {
+        name = "NY Style Veggie Pizza";
+        dough = "thin crust dough";
+        sauce = "garlic sauce";
+    }
+}
+
+class ChicagoStyleCheesePizza extends Pizza {
+    ChicagoStyleCheesePizza() {
+        name = "Chicago Style Cheese Pizza";
+        dough = "thick crust dough";
+        sauce = "tomato sauce";
+    }
+
+    void cut() {
+        System.out.println("Cutting the pizza into square slices");
+    }
+}
+
+class ChicagoStyleVeggiePizza extends Pizza {
+    ChicagoStyleVeggiePizza() {
+        name = "Chicago Style Veggie Pizza";
+        dough = "thick crust dough";
+        sauce = "tomato sauce";
+    }
+
+    void cut() {
+        System.out.println("Cutting the pizza into square slices");
+    }
+}
+
+abstract class PizzaStore {
+    // factory method
+    abstract Pizza createPizza(String type);
+
+    Pizza orderPizza(String type) {
+        Pizza p = createPizza(type);
+        if (p == null) {
+            System.out.println("Sorry, " + type + " pizza is not available");
+            return null;
+        }
+        p.prepare();
+        p.bake();
+        p.cut();
+        p.box();
+        return p;
+    }
+}
+
+class NYPizzaStore extends PizzaStore {
+    Pizza createPizza(String type) {
+        if (type.equals("cheese"))
+            return new NYStyleCheesePizza();
+        if (type.equals("veggie"))
+            return new NYStyleVeggiePizza();
+        return null;
+    }
+}
+
+class ChicagoPizzaStore extends PizzaStore {
+    Pizza createPizza(String type) {
+        if (type.equals("cheese"))
+            return new ChicagoStyleCheesePizza();
+        if (type.equals("veggie"))
+            return new ChicagoStyleVeggiePizza();
+        return null;
+    }
+}
+
+public class PizzaTest {
+    public static void main(String[] args) {
+        PizzaStore ny = new NYPizzaStore();
+        PizzaStore chicago = new ChicagoPizzaStore();
+
+        Pizza p = ny.orderPizza("cheese");
+        System.out.println("Amit ordered a " + p.name + "\n");
+
+        p = chicago.orderPizza("cheese");
+        System.out.println("Neha ordered a " + p.name + "\n");
+
+        p = chicago.orderPizza("veggie");
+        System.out.println("Rahul ordered a " + p.name);
+    }
+}
+
+
+Q2 Answer  (type these commands one by one in the terminal of Pi)
+-----------------------------------------------------------------
+
+pwd                              # show the current folder
+mkdir mylab                      # make a folder
+cd mylab                         # go inside it
+touch a.txt b.txt c.txt          # make empty files
+ls                               # list the files
+ls -l                            # list with permission, owner, size and date
+
+echo "Raspberry Pi" > a.txt      # write in a file
+ls /etc > big.txt                # a long file for more and less
+cat a.txt                        # show the file
+more big.txt                     # show page by page, Space = next page, q = quit
+less big.txt                     # same, but can go up and down with arrow keys
+
+mv b.txt new.txt                 # rename a file
+mkdir docs
+mv new.txt docs                  # move the file in docs
+ls docs
+rm c.txt                         # delete a file
+rm docs/new.txt
+rmdir docs                       # delete an empty folder
+ls
+
+tar -cvf lab.tar a.txt big.txt   # put files in one archive
+gzip lab.tar                     # compress it, makes lab.tar.gz
+ls -l
+tar -tzf lab.tar.gz              # list the files in the archive
+mkdir out
+tar -xzf lab.tar.gz -C out       # extract in the folder out
+ls out
+
+man ls                           # manual of ls, q = quit
+
+ps                               # processes of this terminal
+ps -ef | less                    # all processes
+
+crontab -l                       # cron jobs of this user (no jobs at first)
+crontab -e                       # add a job, write the next line in it without #
+#  * * * * * date >> ~/time.txt
+cat ~/time.txt                   # after a minute, cron has written the date in this file
+
+sudo chown root a.txt            # change the owner (needs sudo)
+sudo chgrp root a.txt            # change the group
+ls -l a.txt
+sudo chown $USER:$USER a.txt     # change it back
+
+ping -c 4 google.com             # check the network, sends 4 packets
+
+cd ..
+rm -r mylab                      # delete the folder with all its files
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip19 && cd ~/slip19
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano PizzaTest.java
+   Compile and run it:
+     javac PizzaTest.java
+     java PizzaTest
+   Output:
+     Preparing NY Style Cheese Pizza
+     Adding thin crust dough and marinara sauce
+     Bake for 25 minutes at 350 degree
+     Cutting the pizza into diagonal slices
+     Put the pizza in box
+     Amit ordered a NY Style Cheese Pizza
+
+     Preparing Chicago Style Cheese Pizza
+     Adding thick crust dough and tomato sauce
+     Bake for 25 minutes at 350 degree
+     Cutting the pizza into square slices
+     Put the pizza in box
+     Neha ordered a Chicago Style Cheese Pizza
+
+     Preparing Chicago Style Veggie Pizza
+     Adding thick crust dough and tomato sauce
+     Bake for 25 minutes at 350 degree
+     Cutting the pizza into square slices
+     Put the pizza in box
+     Rahul ordered a Chicago Style Veggie Pizza
+
+4. Q2 - start the Raspberry Pi: put the SD card, connect monitor, keyboard and mouse, and
+   connect the power cable at the end. After the desktop comes, open Terminal (Ctrl+Alt+T).
+   From another PC you can also open it with  ssh username@IP-of-pi  (if SSH is enabled).
+
+5. Type the commands one by one and see the result of each. The part after # is only for
+   understanding, no need to type it. Some results:
+     $ ls
+     a.txt  b.txt  c.txt
+     $ cat a.txt
+     Raspberry Pi
+     $ tar -tzf lab.tar.gz
+     a.txt
+     big.txt
+   If mkdir gives File exists, the folder is there from before, delete it with  rm -r mylab
+   and start again.
+   When crontab -e asks for the editor, select nano. To remove the job at the end, run
+   crontab -r
+   If the screen looks stuck in less or man, press q to come back.

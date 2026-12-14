@@ -1,0 +1,144 @@
+Q1. Write a Java Program to implement Singleton pattern for multithreading [13]
+
+Q2. Write a program to measure the distance using ultrasonic sensor and make LED blink using
+    Arduino. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as SingletonTest.java)
+---------------------------------------
+
+class Singleton {
+    private static volatile Singleton obj;
+
+    private Singleton() {
+        System.out.println("Singleton object created");
+    }
+
+    // double checked locking
+    public static Singleton getInstance() {
+        if (obj == null) {
+            synchronized (Singleton.class) {
+                if (obj == null)
+                    obj = new Singleton();
+            }
+        }
+        return obj;
+    }
+}
+
+class MyThread extends Thread {
+    public void run() {
+        Singleton s = Singleton.getInstance();
+        System.out.println(getName() + " got object " + s.hashCode());
+    }
+}
+
+public class SingletonTest {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 5; i++) {
+            MyThread t = new MyThread();
+            t.setName("Thread " + i);
+            t.start();
+        }
+    }
+}
+
+
+Q2 Answer  (save as slip2_q2.ino)
+---------------------------------
+
+Connections:
+  HC-SR04 VCC  -> 5V
+  HC-SR04 GND  -> GND
+  HC-SR04 Trig -> pin 9
+  HC-SR04 Echo -> pin 10
+  LED long leg -> pin 13 through 220 ohm resistor, short leg -> GND
+  (LED on the board is also on pin 13, so it works without the outside LED)
+
+int trig = 9;
+int echo = 10;
+int led = 13;
+
+void setup() {
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+  pinMode(led, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // send a 10 microsecond pulse
+  digitalWrite(trig, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+
+  // time taken by the sound to go and come back
+  long duration = pulseIn(echo, HIGH);
+  float distance = duration * 0.034 / 2;
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // blink the LED if object is nearer than 20 cm
+  if (distance > 0 && distance < 20) {
+    digitalWrite(led, HIGH);
+    delay(200);
+    digitalWrite(led, LOW);
+    delay(200);
+  } else {
+    digitalWrite(led, LOW);
+    delay(400);
+  }
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip2 && cd ~/slip2
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano SingletonTest.java
+   Compile and run it:
+     javac SingletonTest.java
+     java SingletonTest
+   Output:
+     Singleton object created
+     Thread 3 got object 1535383366
+     Thread 4 got object 1535383366
+     Thread 5 got object 1535383366
+     Thread 1 got object 1535383366
+     Thread 2 got object 1535383366
+   The number and the order of threads can be different every time. But the number is same
+   for all the threads and the object is created only once, so there is only one object.
+
+4. Q2 - make the connections given above. Connect the USB cable at the end.
+
+5. Open Arduino IDE, File > New, delete what is there, paste the Q2 code, save as slip2_q2.
+   If Arduino IDE is not there:  sudo apt install arduino
+
+6. Select the board and port:
+     Tools > Board > Arduino Uno
+     Tools > Port  > /dev/ttyACM0 (or /dev/ttyUSB0)
+   If upload gives permission denied, run this in Terminal, then log out and log in again:
+     sudo usermod -a -G dialout $USER
+
+7. Click Upload (arrow button) and wait for Done uploading.
+
+8. Open Tools > Serial Monitor and select 9600 baud in it.
+   Output will be like this, the values will be different:
+     Distance: 49.98 cm
+     Distance: 10.00 cm
+   Move your hand in front of the sensor. The LED blinks when it is nearer than 20 cm.
+   If it always shows 0.00, check the wires of Trig and Echo.

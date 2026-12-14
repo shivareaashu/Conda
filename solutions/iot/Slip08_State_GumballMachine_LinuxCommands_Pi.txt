@@ -1,0 +1,299 @@
+Q1. Write a Java Program to implement State Pattern for Gumball Machine. Create instance
+    variable that holds current state from there, we just need to handle all actions,
+    behaviors and state transition that can happen [13]
+
+Q2. Start Raspberry Pi and execute various Linux commands in command terminal window: ls,
+    cd, touch, mv, rm, man, mkdir, rmdir, tar, gzip, cat, more, less, ps, sudo, cron, chown,
+    chgrp, ping etc. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as GumballTest.java)
+-------------------------------------
+
+interface State {
+    void insertQuarter();
+    void ejectQuarter();
+    void turnCrank();
+    void dispense();
+}
+
+class NoQuarterState implements State {
+    GumballMachine m;
+
+    NoQuarterState(GumballMachine m) {
+        this.m = m;
+    }
+
+    public void insertQuarter() {
+        System.out.println("You inserted a quarter");
+        m.setState(m.hasQuarter);
+    }
+
+    public void ejectQuarter() {
+        System.out.println("You have not inserted a quarter");
+    }
+
+    public void turnCrank() {
+        System.out.println("You turned, but there is no quarter");
+    }
+
+    public void dispense() {
+        System.out.println("You need to pay first");
+    }
+}
+
+class HasQuarterState implements State {
+    GumballMachine m;
+
+    HasQuarterState(GumballMachine m) {
+        this.m = m;
+    }
+
+    public void insertQuarter() {
+        System.out.println("You can't insert another quarter");
+    }
+
+    public void ejectQuarter() {
+        System.out.println("Quarter returned");
+        m.setState(m.noQuarter);
+    }
+
+    public void turnCrank() {
+        System.out.println("You turned the crank");
+        m.setState(m.sold);
+    }
+
+    public void dispense() {
+        System.out.println("No gumball dispensed");
+    }
+}
+
+class SoldState implements State {
+    GumballMachine m;
+
+    SoldState(GumballMachine m) {
+        this.m = m;
+    }
+
+    public void insertQuarter() {
+        System.out.println("Please wait, we are already giving you a gumball");
+    }
+
+    public void ejectQuarter() {
+        System.out.println("Sorry, you already turned the crank");
+    }
+
+    public void turnCrank() {
+        System.out.println("Turning twice does not give another gumball");
+    }
+
+    public void dispense() {
+        m.releaseBall();
+        if (m.count > 0)
+            m.setState(m.noQuarter);
+        else {
+            System.out.println("Oops, out of gumballs");
+            m.setState(m.soldOut);
+        }
+    }
+}
+
+class SoldOutState implements State {
+    GumballMachine m;
+
+    SoldOutState(GumballMachine m) {
+        this.m = m;
+    }
+
+    public void insertQuarter() {
+        System.out.println("Machine is sold out, can't insert a quarter");
+    }
+
+    public void ejectQuarter() {
+        System.out.println("You have not inserted a quarter");
+    }
+
+    public void turnCrank() {
+        System.out.println("You turned, but there are no gumballs");
+    }
+
+    public void dispense() {
+        System.out.println("No gumball dispensed");
+    }
+}
+
+class GumballMachine {
+    State noQuarter = new NoQuarterState(this);
+    State hasQuarter = new HasQuarterState(this);
+    State sold = new SoldState(this);
+    State soldOut = new SoldOutState(this);
+
+    State state = soldOut;      // current state
+    int count;
+
+    GumballMachine(int count) {
+        this.count = count;
+        if (count > 0)
+            state = noQuarter;
+    }
+
+    void setState(State s) {
+        state = s;
+    }
+
+    void insertQuarter() {
+        state.insertQuarter();
+    }
+
+    void ejectQuarter() {
+        state.ejectQuarter();
+    }
+
+    void turnCrank() {
+        state.turnCrank();
+        if (state == sold)
+            state.dispense();
+    }
+
+    void releaseBall() {
+        System.out.println("A gumball comes out of the slot");
+        count--;
+    }
+
+    void show() {
+        System.out.println("--- Gumballs : " + count + ", State : " + state.getClass().getName());
+    }
+}
+
+public class GumballTest {
+    public static void main(String[] args) {
+        GumballMachine m = new GumballMachine(2);
+        m.show();
+
+        m.insertQuarter();
+        m.turnCrank();
+        m.show();
+
+        m.insertQuarter();
+        m.ejectQuarter();
+        m.turnCrank();
+        m.show();
+
+        m.insertQuarter();
+        m.insertQuarter();
+        m.turnCrank();
+        m.show();
+
+        m.insertQuarter();
+    }
+}
+
+
+Q2 Answer  (type these commands one by one in the terminal of Pi)
+-----------------------------------------------------------------
+
+pwd                              # show the current folder
+mkdir mylab                      # make a folder
+cd mylab                         # go inside it
+touch a.txt b.txt c.txt          # make empty files
+ls                               # list the files
+ls -l                            # list with permission, owner, size and date
+
+echo "Raspberry Pi" > a.txt      # write in a file
+ls /etc > big.txt                # a long file for more and less
+cat a.txt                        # show the file
+more big.txt                     # show page by page, Space = next page, q = quit
+less big.txt                     # same, but can go up and down with arrow keys
+
+mv b.txt new.txt                 # rename a file
+mkdir docs
+mv new.txt docs                  # move the file in docs
+ls docs
+rm c.txt                         # delete a file
+rm docs/new.txt
+rmdir docs                       # delete an empty folder
+ls
+
+tar -cvf lab.tar a.txt big.txt   # put files in one archive
+gzip lab.tar                     # compress it, makes lab.tar.gz
+ls -l
+tar -tzf lab.tar.gz              # list the files in the archive
+mkdir out
+tar -xzf lab.tar.gz -C out       # extract in the folder out
+ls out
+
+man ls                           # manual of ls, q = quit
+
+ps                               # processes of this terminal
+ps -ef | less                    # all processes
+
+crontab -l                       # cron jobs of this user (no jobs at first)
+crontab -e                       # add a job, write the next line in it without #
+#  * * * * * date >> ~/time.txt
+cat ~/time.txt                   # after a minute, cron has written the date in this file
+
+sudo chown root a.txt            # change the owner (needs sudo)
+sudo chgrp root a.txt            # change the group
+ls -l a.txt
+sudo chown $USER:$USER a.txt     # change it back
+
+ping -c 4 google.com             # check the network, sends 4 packets
+
+cd ..
+rm -r mylab                      # delete the folder with all its files
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip8 && cd ~/slip8
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano GumballTest.java
+   Compile and run it:
+     javac GumballTest.java
+     java GumballTest
+   Output:
+     --- Gumballs : 2, State : NoQuarterState
+     You inserted a quarter
+     You turned the crank
+     A gumball comes out of the slot
+     --- Gumballs : 1, State : NoQuarterState
+     You inserted a quarter
+     Quarter returned
+     You turned, but there is no quarter
+     --- Gumballs : 1, State : NoQuarterState
+     You inserted a quarter
+     You can't insert another quarter
+     You turned the crank
+     A gumball comes out of the slot
+     Oops, out of gumballs
+     --- Gumballs : 0, State : SoldOutState
+     Machine is sold out, can't insert a quarter
+
+4. Q2 - start the Raspberry Pi: put the SD card, connect monitor, keyboard and mouse, and
+   connect the power cable at the end. After the desktop comes, open Terminal (Ctrl+Alt+T).
+   From another PC you can also open it with  ssh username@IP-of-pi  (if SSH is enabled).
+
+5. Type the commands one by one and see the result of each. The part after # is only for
+   understanding, no need to type it. Some results:
+     $ ls
+     a.txt  b.txt  c.txt
+     $ cat a.txt
+     Raspberry Pi
+     $ tar -tzf lab.tar.gz
+     a.txt
+     big.txt
+   If mkdir gives File exists, the folder is there from before, delete it with  rm -r mylab
+   and start again.
+   When crontab -e asks for the editor, select nano. To remove the job at the end, run
+   crontab -r
+   If the screen looks stuck in less or man, press q to come back.

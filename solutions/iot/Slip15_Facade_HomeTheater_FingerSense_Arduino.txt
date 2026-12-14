@@ -1,0 +1,217 @@
+Q1. Write a Java Program to implement Facade Design Pattern for Home Theater [13]
+
+Q2. Write a program to sense a finger when it is placed on the board Arduino. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as HomeTheaterTest.java)
+-----------------------------------------
+
+class Amplifier {
+    void on() {
+        System.out.println("Amplifier on");
+    }
+
+    void setVolume(int v) {
+        System.out.println("Amplifier volume set to " + v);
+    }
+
+    void off() {
+        System.out.println("Amplifier off");
+    }
+}
+
+class DvdPlayer {
+    void on() {
+        System.out.println("DVD player on");
+    }
+
+    void play(String movie) {
+        System.out.println("Playing \"" + movie + "\"");
+    }
+
+    void stop() {
+        System.out.println("DVD player stopped");
+    }
+
+    void off() {
+        System.out.println("DVD player off");
+    }
+}
+
+class Projector {
+    void on() {
+        System.out.println("Projector on in wide screen mode");
+    }
+
+    void off() {
+        System.out.println("Projector off");
+    }
+}
+
+class Screen {
+    void down() {
+        System.out.println("Screen going down");
+    }
+
+    void up() {
+        System.out.println("Screen going up");
+    }
+}
+
+class TheaterLights {
+    void dim(int level) {
+        System.out.println("Lights dimmed to " + level + "%");
+    }
+
+    void on() {
+        System.out.println("Lights on");
+    }
+}
+
+class PopcornPopper {
+    void on() {
+        System.out.println("Popcorn popper on, making popcorn");
+    }
+
+    void off() {
+        System.out.println("Popcorn popper off");
+    }
+}
+
+// facade - gives two simple methods for the whole system
+class HomeTheaterFacade {
+    Amplifier amp = new Amplifier();
+    DvdPlayer dvd = new DvdPlayer();
+    Projector projector = new Projector();
+    Screen screen = new Screen();
+    TheaterLights lights = new TheaterLights();
+    PopcornPopper popper = new PopcornPopper();
+
+    void watchMovie(String movie) {
+        System.out.println("Get ready to watch a movie...");
+        popper.on();
+        lights.dim(10);
+        screen.down();
+        projector.on();
+        amp.on();
+        amp.setVolume(5);
+        dvd.on();
+        dvd.play(movie);
+    }
+
+    void endMovie() {
+        System.out.println("\nShutting the home theater down...");
+        popper.off();
+        lights.on();
+        screen.up();
+        projector.off();
+        amp.off();
+        dvd.stop();
+        dvd.off();
+    }
+}
+
+public class HomeTheaterTest {
+    public static void main(String[] args) {
+        HomeTheaterFacade home = new HomeTheaterFacade();
+        home.watchMovie("Sholay");
+        home.endMovie();
+    }
+}
+
+
+Q2 Answer  (save as slip15_q2.ino)
+----------------------------------
+
+Connections:
+  Touch sensor (TTP223) VCC -> 5V
+  Touch sensor GND -> GND
+  Touch sensor SIG (or I/O) -> pin 2
+  LED long leg -> pin 13 through 220 ohm resistor, short leg -> GND
+
+int sensor = 2;
+int led = 13;
+int last = LOW;
+
+void setup() {
+  pinMode(sensor, INPUT);
+  pinMode(led, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Place your finger on the sensor");
+}
+
+void loop() {
+  int value = digitalRead(sensor);
+  digitalWrite(led, value);
+
+  // print only when something changes
+  if (value != last) {
+    if (value == HIGH)
+      Serial.println("Finger placed");
+    else
+      Serial.println("Finger removed");
+    last = value;
+  }
+  delay(50);
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip15 && cd ~/slip15
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano HomeTheaterTest.java
+   Compile and run it:
+     javac HomeTheaterTest.java
+     java HomeTheaterTest
+   Output:
+     Get ready to watch a movie...
+     Popcorn popper on, making popcorn
+     Lights dimmed to 10%
+     Screen going down
+     Projector on in wide screen mode
+     Amplifier on
+     Amplifier volume set to 5
+     DVD player on
+     Playing "Sholay"
+
+     Shutting the home theater down...
+     Popcorn popper off
+     Lights on
+     Screen going up
+     Projector off
+     Amplifier off
+     DVD player stopped
+     DVD player off
+
+4. Q2 - make the connections given above. Connect the USB cable at the end.
+
+5. Open Arduino IDE, File > New, delete what is there, paste the Q2 code, save as slip15_q2.
+   If Arduino IDE is not there:  sudo apt install arduino
+
+6. Select the board and port:
+     Tools > Board > Arduino Uno
+     Tools > Port  > /dev/ttyACM0 (or /dev/ttyUSB0)
+   If upload gives permission denied, run this in Terminal, then log out and log in again:
+     sudo usermod -a -G dialout $USER
+
+7. Click Upload (arrow button) and wait for Done uploading.
+
+8. Open Tools > Serial Monitor and select 9600 baud in it.
+   Output will be like this, the values will be different:
+     Place your finger on the sensor
+     Finger placed
+     Finger removed
+   The LED is ON till the finger is on the sensor.
+   If the lab has IR sensor in place of touch sensor, connect its OUT to pin 2. It gives LOW
+   when finger is near, so write  int value = !digitalRead(sensor);  in loop().

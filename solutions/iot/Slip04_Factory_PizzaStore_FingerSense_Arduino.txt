@@ -1,0 +1,225 @@
+Q1. Write a Java Program to implement Factory method for Pizza Store with createPizza(),
+    orederPizza(), prepare(), Bake(), cut(), box(). Use this to create variety of pizza's
+    like NyStyleCheesePizza, ChicagoStyleCheesePizza etc. [13]
+
+Q2. Write a program to sense a finger when it is placed on the board Arduino. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as PizzaTest.java)
+-----------------------------------
+
+abstract class Pizza {
+    String name;
+    String dough;
+    String sauce;
+
+    void prepare() {
+        System.out.println("Preparing " + name);
+        System.out.println("Adding " + dough + " and " + sauce);
+    }
+
+    void bake() {
+        System.out.println("Bake for 25 minutes at 350 degree");
+    }
+
+    void cut() {
+        System.out.println("Cutting the pizza into diagonal slices");
+    }
+
+    void box() {
+        System.out.println("Put the pizza in box");
+    }
+}
+
+class NYStyleCheesePizza extends Pizza {
+    NYStyleCheesePizza() {
+        name = "NY Style Cheese Pizza";
+        dough = "thin crust dough";
+        sauce = "marinara sauce";
+    }
+}
+
+class NYStyleVeggiePizza extends Pizza {
+    NYStyleVeggiePizza() {
+        name = "NY Style Veggie Pizza";
+        dough = "thin crust dough";
+        sauce = "garlic sauce";
+    }
+}
+
+class ChicagoStyleCheesePizza extends Pizza {
+    ChicagoStyleCheesePizza() {
+        name = "Chicago Style Cheese Pizza";
+        dough = "thick crust dough";
+        sauce = "tomato sauce";
+    }
+
+    void cut() {
+        System.out.println("Cutting the pizza into square slices");
+    }
+}
+
+class ChicagoStyleVeggiePizza extends Pizza {
+    ChicagoStyleVeggiePizza() {
+        name = "Chicago Style Veggie Pizza";
+        dough = "thick crust dough";
+        sauce = "tomato sauce";
+    }
+
+    void cut() {
+        System.out.println("Cutting the pizza into square slices");
+    }
+}
+
+abstract class PizzaStore {
+    // factory method
+    abstract Pizza createPizza(String type);
+
+    Pizza orderPizza(String type) {
+        Pizza p = createPizza(type);
+        if (p == null) {
+            System.out.println("Sorry, " + type + " pizza is not available");
+            return null;
+        }
+        p.prepare();
+        p.bake();
+        p.cut();
+        p.box();
+        return p;
+    }
+}
+
+class NYPizzaStore extends PizzaStore {
+    Pizza createPizza(String type) {
+        if (type.equals("cheese"))
+            return new NYStyleCheesePizza();
+        if (type.equals("veggie"))
+            return new NYStyleVeggiePizza();
+        return null;
+    }
+}
+
+class ChicagoPizzaStore extends PizzaStore {
+    Pizza createPizza(String type) {
+        if (type.equals("cheese"))
+            return new ChicagoStyleCheesePizza();
+        if (type.equals("veggie"))
+            return new ChicagoStyleVeggiePizza();
+        return null;
+    }
+}
+
+public class PizzaTest {
+    public static void main(String[] args) {
+        PizzaStore ny = new NYPizzaStore();
+        PizzaStore chicago = new ChicagoPizzaStore();
+
+        Pizza p = ny.orderPizza("cheese");
+        System.out.println("Amit ordered a " + p.name + "\n");
+
+        p = chicago.orderPizza("cheese");
+        System.out.println("Neha ordered a " + p.name + "\n");
+
+        p = chicago.orderPizza("veggie");
+        System.out.println("Rahul ordered a " + p.name);
+    }
+}
+
+
+Q2 Answer  (save as slip4_q2.ino)
+---------------------------------
+
+Connections:
+  Touch sensor (TTP223) VCC -> 5V
+  Touch sensor GND -> GND
+  Touch sensor SIG (or I/O) -> pin 2
+  LED long leg -> pin 13 through 220 ohm resistor, short leg -> GND
+
+int sensor = 2;
+int led = 13;
+int last = LOW;
+
+void setup() {
+  pinMode(sensor, INPUT);
+  pinMode(led, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Place your finger on the sensor");
+}
+
+void loop() {
+  int value = digitalRead(sensor);
+  digitalWrite(led, value);
+
+  // print only when something changes
+  if (value != last) {
+    if (value == HIGH)
+      Serial.println("Finger placed");
+    else
+      Serial.println("Finger removed");
+    last = value;
+  }
+  delay(50);
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip4 && cd ~/slip4
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano PizzaTest.java
+   Compile and run it:
+     javac PizzaTest.java
+     java PizzaTest
+   Output:
+     Preparing NY Style Cheese Pizza
+     Adding thin crust dough and marinara sauce
+     Bake for 25 minutes at 350 degree
+     Cutting the pizza into diagonal slices
+     Put the pizza in box
+     Amit ordered a NY Style Cheese Pizza
+
+     Preparing Chicago Style Cheese Pizza
+     Adding thick crust dough and tomato sauce
+     Bake for 25 minutes at 350 degree
+     Cutting the pizza into square slices
+     Put the pizza in box
+     Neha ordered a Chicago Style Cheese Pizza
+
+     Preparing Chicago Style Veggie Pizza
+     Adding thick crust dough and tomato sauce
+     Bake for 25 minutes at 350 degree
+     Cutting the pizza into square slices
+     Put the pizza in box
+     Rahul ordered a Chicago Style Veggie Pizza
+
+4. Q2 - make the connections given above. Connect the USB cable at the end.
+
+5. Open Arduino IDE, File > New, delete what is there, paste the Q2 code, save as slip4_q2.
+   If Arduino IDE is not there:  sudo apt install arduino
+
+6. Select the board and port:
+     Tools > Board > Arduino Uno
+     Tools > Port  > /dev/ttyACM0 (or /dev/ttyUSB0)
+   If upload gives permission denied, run this in Terminal, then log out and log in again:
+     sudo usermod -a -G dialout $USER
+
+7. Click Upload (arrow button) and wait for Done uploading.
+
+8. Open Tools > Serial Monitor and select 9600 baud in it.
+   Output will be like this, the values will be different:
+     Place your finger on the sensor
+     Finger placed
+     Finger removed
+   The LED is ON till the finger is on the sensor.
+   If the lab has IR sensor in place of touch sensor, connect its OUT to pin 2. It gives LOW
+   when finger is near, so write  int value = !digitalRead(sensor);  in loop().

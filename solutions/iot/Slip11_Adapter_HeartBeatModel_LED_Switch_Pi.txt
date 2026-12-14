@@ -1,0 +1,261 @@
+Q1. Write a java program to implement Adapter pattern to design Heart Model to Beat Model
+    [13]
+
+Q2. Run some python programs on Pi like a) Light an LED through Python program b) Get input
+    from two switches and switch on corresponding LEDs c) Flash an LED at a given on time
+    and off time cycle, where the two times are taken from a file [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as HeartTest.java)
+-----------------------------------
+
+interface BeatModelInterface {
+    void on();
+    void off();
+    void setBPM(int bpm);
+    int getBPM();
+}
+
+interface HeartModelInterface {
+    int getHeartRate();
+}
+
+class BeatModel implements BeatModelInterface {
+    int bpm = 90;
+
+    public void on() {
+        System.out.println("Beat started");
+    }
+
+    public void off() {
+        System.out.println("Beat stopped");
+    }
+
+    public void setBPM(int bpm) {
+        this.bpm = bpm;
+    }
+
+    public int getBPM() {
+        return bpm;
+    }
+}
+
+class HeartModel implements HeartModelInterface {
+    int[] rates = {72, 75, 81, 78};     // readings of the heart
+    int i = 0;
+
+    public int getHeartRate() {
+        int r = rates[i];
+        i = (i + 1) % rates.length;
+        return r;
+    }
+}
+
+// adapter - heart model can be used where beat model is needed
+class HeartAdapter implements BeatModelInterface {
+    HeartModelInterface heart;
+
+    HeartAdapter(HeartModelInterface heart) {
+        this.heart = heart;
+    }
+
+    public void on() {
+    }
+
+    public void off() {
+    }
+
+    public void setBPM(int bpm) {
+        System.out.println("Heart rate can't be set");
+    }
+
+    public int getBPM() {
+        return heart.getHeartRate();
+    }
+}
+
+// this class knows only the beat model
+class BeatView {
+    void show(BeatModelInterface model) {
+        model.on();
+        for (int i = 1; i <= 4; i++)
+            System.out.println("Current BPM : " + model.getBPM());
+        model.off();
+    }
+}
+
+public class HeartTest {
+    public static void main(String[] args) {
+        BeatView view = new BeatView();
+
+        System.out.println("Beat model");
+        BeatModelInterface beat = new BeatModel();
+        beat.setBPM(120);
+        view.show(beat);
+
+        System.out.println("\nHeart model using adapter");
+        BeatModelInterface heart = new HeartAdapter(new HeartModel());
+        heart.setBPM(120);
+        view.show(heart);
+    }
+}
+
+
+Q2 Answer  (save as slip11_q2a.py, slip11_q2b.py, ...)
+------------------------------------------------------
+
+Connections:
+  LED 1 long leg -> GPIO 17 (pin 11) through 220 ohm resistor, short leg -> GND (pin 6)
+  LED 2 long leg -> GPIO 27 (pin 13) through 220 ohm resistor, short leg -> GND (pin 9)
+  Switch 1 one leg -> GPIO 23 (pin 16), other leg -> GND (pin 14)
+  Switch 2 one leg -> GPIO 24 (pin 18), other leg -> GND (pin 20)
+  Part a and c need only LED 1.
+
+
+a) Light an LED  (save as slip11_q2a.py)
+
+from gpiozero import LED
+from time import sleep
+
+led = LED(17)
+led.on()
+print("LED is ON")
+sleep(5)
+led.off()
+print("LED is OFF")
+
+
+b) Two switches and two LEDs  (save as slip11_q2b.py)
+
+from gpiozero import LED, Button
+from time import sleep
+
+led1 = LED(17)
+led2 = LED(27)
+switch1 = Button(23)
+switch2 = Button(24)
+
+print("Press the switches, Ctrl+C to stop")
+while True:
+    if switch1.is_pressed:
+        led1.on()
+    else:
+        led1.off()
+
+    if switch2.is_pressed:
+        led2.on()
+    else:
+        led2.off()
+    sleep(0.1)
+
+
+c) Flash an LED, on time and off time from file  (save as slip11_q2c.py)
+
+from gpiozero import LED
+from time import sleep
+
+# time.txt has on time and off time in seconds
+f = open("time.txt")
+on_time = float(f.readline())
+off_time = float(f.readline())
+f.close()
+print("On time :", on_time, " Off time :", off_time)
+
+led = LED(17)
+for i in range(10):
+    led.on()
+    sleep(on_time)
+    led.off()
+    sleep(off_time)
+print("Done")
+
+
+If the lab uses RPi.GPIO library, part a will be:
+
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(17, GPIO.OUT)
+GPIO.output(17, GPIO.HIGH)
+time.sleep(5)
+GPIO.output(17, GPIO.LOW)
+GPIO.cleanup()
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip11 && cd ~/slip11
+
+2. Check that Java is there:
+     javac -version
+   If it shows command not found, install it (needs internet):
+     sudo apt install default-jdk
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano HeartTest.java
+   Compile and run it:
+     javac HeartTest.java
+     java HeartTest
+   Output:
+     Beat model
+     Beat started
+     Current BPM : 120
+     Current BPM : 120
+     Current BPM : 120
+     Current BPM : 120
+     Beat stopped
+
+     Heart model using adapter
+     Heart rate can't be set
+     Current BPM : 72
+     Current BPM : 75
+     Current BPM : 81
+     Current BPM : 78
+
+4. Q2 - start the Raspberry Pi, open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip11 && cd ~/slip11
+   Make the connections given above when the Pi is switched off, then start it.
+
+5. Check that gpiozero is there (no output means everything is fine):
+     python3 -c "import gpiozero"
+   If it shows ModuleNotFoundError:
+     sudo apt install python3-gpiozero
+
+6. a) create the program, paste the code of part a, save with Ctrl+O and Enter, exit with
+   Ctrl+X:
+     nano slip11_q2a.py
+   Run it:
+     python3 slip11_q2a.py
+   Output:
+     LED is ON
+     LED is OFF
+   The LED glows for 5 seconds.
+
+7. b) create the program, paste the code of part b, save and exit the same way:
+     nano slip11_q2b.py
+   Run it:
+     python3 slip11_q2b.py
+   Output:
+     Press the switches, Ctrl+C to stop
+   LED 1 glows while switch 1 is pressed and LED 2 glows while switch 2 is pressed.
+
+8. c) create the program, paste the code of part c, save and exit the same way:
+     nano slip11_q2c.py
+   Make the file time.txt, first line is on time and second line is off time in seconds:
+     nano time.txt
+
+     0.5
+     0.2
+
+   Run it:
+     python3 slip11_q2c.py
+   Output:
+     On time : 0.5  Off time : 0.2
+     Done
+   The LED flashes 10 times. Change the times in time.txt and run again to see the
+   difference.
