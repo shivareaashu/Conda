@@ -1,0 +1,144 @@
+Q1. Create Angular application that print the name of students who got 85% using filter and
+    map method. [13]
+
+Q2. Develop an Express.js application that defines routes for Create, Update operations on a
+    resource (Employee). [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as src/app/app.ts)
+-----------------------------------
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h2>Students who got 85% and above</h2>
+    <ul>
+      <li *ngFor="let n of names">{{ n }}</li>
+    </ul>
+  `
+})
+export class App {
+  students = [
+    { id: 1, name: 'Amit', percent: 72 },
+    { id: 2, name: 'Neha', percent: 85 },
+    { id: 3, name: 'Rahul', percent: 91 },
+    { id: 4, name: 'Priya', percent: 64 },
+    { id: 5, name: 'Sagar', percent: 88 }
+  ];
+
+  // filter selects students having 85 or more, map takes only their names
+  names = this.students
+    .filter(s => s.percent >= 85)
+    .map(s => s.name);
+}
+
+
+Q2 Answer  (save as slip14_q2.js)
+---------------------------------
+
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+let employees = [
+  { id: 1, name: "Amit", dept: "Sales", salary: 20000 },
+  { id: 2, name: "Neha", dept: "IT", salary: 35000 }
+];
+
+// Create - add new employee
+app.post("/employees", (req, res) => {
+  const emp = {
+    id: employees.length + 1,
+    name: req.body.name,
+    dept: req.body.dept,
+    salary: req.body.salary
+  };
+  employees.push(emp);
+  res.status(201).json({ message: "Employee added", employee: emp });
+});
+
+// Update - change details of an employee
+app.put("/employees/:id", (req, res) => {
+  const emp = employees.find(e => e.id == req.params.id);
+  if (!emp) {
+    return res.status(404).json({ message: "Employee not found" });
+  }
+  emp.name = req.body.name || emp.name;
+  emp.dept = req.body.dept || emp.dept;
+  emp.salary = req.body.salary || emp.salary;
+  res.json({ message: "Employee updated", employee: emp });
+});
+
+// to check the result
+app.get("/employees", (req, res) => {
+  res.json(employees);
+});
+
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/employees");
+});
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip14 && cd ~/slip14
+
+2. Q1 - check that Angular CLI is there:
+     ng version
+   If it is not found, install it as per the Node version (check with node -v):
+     sudo npm install -g @angular/cli          (Node 22 or newer)
+     sudo npm install -g @angular/cli@19       (Node 18 or 20)
+   Make the project (needs internet, takes a few minutes):
+     ng new myapp --defaults --skip-git
+     cd myapp
+     ls src/app
+   If it shows app.component.ts in place of app.ts (Angular 19 or older), use app.component.ts in
+   the steps below and write  export class AppComponent  in place of  export class App
+   If it shows app.module.ts (Angular 16), make the project again:
+     cd .. && rm -r myapp
+     ng new myapp --defaults --skip-git --standalone && cd myapp
+   Remove the ready-made file and paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     rm src/app/app.ts
+     nano src/app/app.ts
+   Start the app and open http://localhost:4200 in Firefox:
+     ng serve
+   Output: Neha, Rahul, Sagar
+   For exactly 85% write  s.percent === 85  in filter, then only Neha is shown.
+   Stop it with Ctrl+C.
+
+3. Q2 - go back to the slip folder and check that Node.js is there:
+     cd ~/slip14
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Install Express in the folder (needs internet):
+     npm init -y
+     npm install express          (on Node older than 18:  npm install express@4)
+   Create the program, paste the Q2 code the same way:
+     nano slip14_q2.js
+   Run it and keep it running:
+     node slip14_q2.js
+   Open a second terminal (Ctrl+Shift+T) and send the requests:
+   Create:
+     curl -H "Content-Type: application/json" \
+       -d '{"name":"Rahul","dept":"HR","salary":25000}' localhost:3000/employees
+   Output:
+     {"message":"Employee added","employee":{"id":3,"name":"Rahul","dept":"HR","salary":25000}}
+   Update (salary of employee 2):
+     curl -X PUT -H "Content-Type: application/json" -d '{"salary":40000}' localhost:3000/employees/2
+   Output:
+     {"message":"Employee updated","employee":{"id":2,"name":"Neha","dept":"IT","salary":40000}}
+   Open in Firefox:
+     http://localhost:3000/employees        (all employees with the changes)
+   If curl is not found:  sudo apt install curl   (or send the same request from Postman)
+   Stop the server with Ctrl+C. The data is kept in an array, so it resets on every restart.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.

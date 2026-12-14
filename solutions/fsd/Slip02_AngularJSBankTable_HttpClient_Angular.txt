@@ -1,0 +1,154 @@
+Q1. Write an AngularJS script to print details of bank (bank name, MICR code, IFC code,
+    address etc.) in tabular form using ng-repeat. [13]
+
+Q2. Create a simple Angular application that fetches data from an API using HttpClient.
+    Implement an Observable to fetch data from an API endpoint. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip2_q1.html)
+----------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bank Details</title>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-app="myApp" ng-controller="bankCtrl">
+
+<h2>Bank Details</h2>
+<table border="1" cellpadding="8">
+  <tr>
+    <th>Sr No</th>
+    <th>Bank Name</th>
+    <th>MICR Code</th>
+    <th>IFSC Code</th>
+    <th>Address</th>
+  </tr>
+  <tr ng-repeat="b in banks">
+    <td>{{ $index + 1 }}</td>
+    <td>{{ b.name }}</td>
+    <td>{{ b.micr }}</td>
+    <td>{{ b.ifsc }}</td>
+    <td>{{ b.address }}</td>
+  </tr>
+</table>
+
+<script>
+var app = angular.module("myApp", []);
+app.controller("bankCtrl", function($scope) {
+  $scope.banks = [
+    {name: "State Bank of India", micr: "411002001", ifsc: "SBIN0001001", address: "Shivajinagar, Pune"},
+    {name: "Bank of Maharashtra", micr: "411014002", ifsc: "MAHB0001002", address: "Kothrud, Pune"},
+    {name: "HDFC Bank", micr: "422240003", ifsc: "HDFC0001003", address: "College Road, Nashik"},
+    {name: "ICICI Bank", micr: "400229004", ifsc: "ICIC0001004", address: "Andheri, Mumbai"},
+    {name: "Axis Bank", micr: "411211005", ifsc: "UTIB0001005", address: "Hadapsar, Pune"}
+  ];
+});
+</script>
+</body>
+</html>
+
+
+Q2 Answer  (save as src/app/app.ts)
+-----------------------------------
+
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h2>User List from API</h2>
+    <table border="1" cellpadding="8">
+      <tr>
+        <th>Id</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+      </tr>
+      <tr *ngFor="let u of users$ | async">
+        <td>{{ u.id }}</td>
+        <td>{{ u.name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.phone }}</td>
+      </tr>
+    </table>
+  `
+})
+export class App implements OnInit {
+  url = 'https://jsonplaceholder.typicode.com/users';
+  users$!: Observable<any[]>;
+
+  constructor(private http: HttpClient) {}
+
+  ngOnInit() {
+    this.users$ = this.getUsers();
+  }
+
+  // returns an Observable, the async pipe in the table subscribes to it
+  getUsers(): Observable<any[]> {
+    return this.http.get<any[]>(this.url);
+  }
+}
+
+
+Q2 second file  (save as src/app/app.config.ts)
+-----------------------------------------------
+
+import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideHttpClient()]
+};
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip2 && cd ~/slip2
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip2_q1.html
+   Open it in Firefox:
+     firefox slip2_q1.html &
+   AngularJS is loaded from the internet (CDN link), so the PC needs internet. If there is no
+   internet, keep angular.min.js in the same folder and write  src="angular.min.js"  in the
+   script tag. If the page shows {{ }} as it is, AngularJS is not loaded.
+
+3. Q2 - check that Angular CLI is there:
+     ng version
+   If it is not found, install it as per the Node version (check with node -v):
+     sudo npm install -g @angular/cli          (Node 22 or newer)
+     sudo npm install -g @angular/cli@19       (Node 18 or 20)
+   Make the project (needs internet, takes a few minutes):
+     ng new myapp --defaults --skip-git
+     cd myapp
+     ls src/app
+   If it shows app.component.ts in place of app.ts (Angular 19 or older), use app.component.ts in
+   the steps below and write  export class AppComponent  in place of  export class App
+   If it shows app.module.ts (Angular 16), make the project again:
+     cd .. && rm -r myapp
+     ng new myapp --defaults --skip-git --standalone && cd myapp
+   Remove the ready-made file and paste the Q2 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     rm src/app/app.ts
+     nano src/app/app.ts
+   Do the same for the second file:
+     rm src/app/app.config.ts
+     nano src/app/app.config.ts
+   Start the app and open http://localhost:4200 in Firefox:
+     ng serve
+   A table of 10 users coming from the API is shown.
+   Stop it with Ctrl+C.
+   If there is no internet for the API, make a file public/users.json (src/assets/users.json on
+   Angular 17 or older) with the data
+     [{"id":1,"name":"Amit Patil","email":"amit@gmail.com","phone":"9822011111"}]
+   and write  url = 'users.json'  (or 'assets/users.json')  in app.ts

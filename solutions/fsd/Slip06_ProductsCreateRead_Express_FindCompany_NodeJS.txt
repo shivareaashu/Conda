@@ -1,0 +1,131 @@
+Q1. Develop an Express.js application that defines routes for Create and Read operations on
+    a resource (products). [13]
+
+Q2. Find a company with a workforce greater than 30 in the array. (Using find by id method)
+    [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip6_q1.js)
+--------------------------------
+
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+let products = [
+  { id: 1, name: "Pen", price: 10 },
+  { id: 2, name: "Notebook", price: 50 }
+];
+
+// Create - add new product
+app.post("/products", (req, res) => {
+  const product = {
+    id: products.length + 1,
+    name: req.body.name,
+    price: req.body.price
+  };
+  products.push(product);
+  res.status(201).json({ message: "Product added", product: product });
+});
+
+// Read - all products
+app.get("/products", (req, res) => {
+  res.json(products);
+});
+
+// Read - one product by id
+app.get("/products/:id", (req, res) => {
+  const product = products.find(p => p.id == req.params.id);
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+  res.json(product);
+});
+
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/products");
+});
+
+
+Q2 Answer  (save as slip6_q2.js)
+--------------------------------
+
+const companies = [
+  { id: 1, name: "Tech Soft", city: "Pune", workforce: 20 },
+  { id: 2, name: "Data Point", city: "Mumbai", workforce: 45 },
+  { id: 3, name: "Web World", city: "Nashik", workforce: 30 },
+  { id: 4, name: "Cloud Nine", city: "Pune", workforce: 75 },
+  { id: 5, name: "Smart Systems", city: "Nagpur", workforce: 12 }
+];
+
+// find company by its id
+function findById(id) {
+  return companies.find(c => c.id === id);
+}
+
+// find() returns the first company which matches the condition
+const result = companies.find(c => c.workforce > 30);
+
+if (result) {
+  const company = findById(result.id);
+  console.log("Company with workforce greater than 30:");
+  console.log("Id        : " + company.id);
+  console.log("Name      : " + company.name);
+  console.log("City      : " + company.city);
+  console.log("Workforce : " + company.workforce);
+} else {
+  console.log("No company found");
+}
+
+// filter() returns all the matching companies
+const all = companies.filter(c => c.workforce > 30);
+console.log("\nAll companies with workforce greater than 30:");
+all.forEach(c => console.log(c.id + "  " + c.name + "  " + c.workforce));
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip6 && cd ~/slip6
+
+2. Q1 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Install Express in the folder (needs internet):
+     npm init -y
+     npm install express          (on Node older than 18:  npm install express@4)
+   Create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip6_q1.js
+   Run it and keep it running:
+     node slip6_q1.js
+   Open a second terminal (Ctrl+Shift+T) and send the requests:
+   Create:
+     curl -H "Content-Type: application/json" -d '{"name":"Pencil","price":5}' localhost:3000/products
+   Output:
+     {"message":"Product added","product":{"id":3,"name":"Pencil","price":5}}
+   Open in Firefox:
+     http://localhost:3000/products        (all products)
+     http://localhost:3000/products/2      (one product)
+     http://localhost:3000/products/9      (Product not found)
+   If curl is not found:  sudo apt install curl   (or send the same request from Postman)
+   Stop the server with Ctrl+C. The data is kept in an array, so it resets on every restart.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.
+
+3. Q2 - create the program, paste the Q2 code the same way:
+     nano slip6_q2.js
+   Run it:
+     node slip6_q2.js
+   Output:
+     Company with workforce greater than 30:
+     Id        : 2
+     Name      : Data Point
+     City      : Mumbai
+     Workforce : 45
+
+     All companies with workforce greater than 30:
+     2  Data Point  45
+     4  Cloud Nine  75

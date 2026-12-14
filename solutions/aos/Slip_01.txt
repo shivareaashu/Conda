@@ -1,0 +1,125 @@
+Q.1) Take multiple files as Command Line Arguments and print their inode
+     numbers and file types
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip1_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <sys/stat.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat st;
+    char *type;
+    int i;
+
+    if (argc < 2) {
+        printf("Usage: %s file1 file2 ...\n", argv[0]);
+        return 1;
+    }
+
+    for (i = 1; i < argc; i++) {
+        if (lstat(argv[i], &st) == -1) {
+            perror(argv[i]);
+            continue;
+        }
+
+        if (S_ISREG(st.st_mode))       type = "Regular file";
+        else if (S_ISDIR(st.st_mode))  type = "Directory";
+        else if (S_ISCHR(st.st_mode))  type = "Character device";
+        else if (S_ISBLK(st.st_mode))  type = "Block device";
+        else if (S_ISFIFO(st.st_mode)) type = "FIFO / pipe";
+        else if (S_ISLNK(st.st_mode))  type = "Symbolic link";
+        else if (S_ISSOCK(st.st_mode)) type = "Socket";
+        else                           type = "Unknown";
+
+        printf("%-15s inode = %-10lu type = %s\n", argv[i], (unsigned long)st.st_ino, type);
+    }
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program to send SIGALRM signal by child process to parent
+     process and parent process make a provision to catch the signal and
+     display alarm is fired. (Use Kill, fork, signal and sleep system
+     call)
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip1_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+
+void alarm_handler(int sig)
+{
+    printf("Parent: Alarm is fired! (got signal %d)\n", sig);
+}
+
+int main()
+{
+    pid_t pid;
+
+    signal(SIGALRM, alarm_handler);
+
+    pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        exit(1);
+    }
+
+    if (pid == 0) {
+        printf("Child: sleeping for 3 seconds\n");
+        sleep(3);
+        printf("Child: sending SIGALRM to parent %d\n", getppid());
+        kill(getppid(), SIGALRM);
+        exit(0);
+    }
+
+    printf("Parent: waiting for signal from child %d\n", pid);
+    pause();
+    wait(NULL);
+    printf("Parent: child finished, bye\n");
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip1_q1.c   or   nano slip1_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip1_q1.c)
+   Make some test files (optional):
+       echo hello > a.txt ; mkdir mydir ; mkfifo myfifo ; ln -s a.txt link1
+   $ gcc slip1_q1.c -o slip1_q1
+   $ ./slip1_q1 a.txt mydir /dev/null /dev/loop0 myfifo link1
+   Sample output (inode numbers will differ):
+       a.txt           inode = 1835114    type = Regular file
+       mydir           inode = 1835117    type = Directory
+       /dev/null       inode = 5          type = Character device
+       /dev/loop0      inode = 189        type = Block device
+       myfifo          inode = 1835118    type = FIFO / pipe
+       link1           inode = 1835119    type = Symbolic link
+   (Check inode numbers with:  ls -i a.txt)
+
+Q.2  (slip1_q2.c)
+   $ gcc slip1_q2.c -o slip1_q2
+   $ ./slip1_q2
+   Sample output:
+       Parent: waiting for signal from child 7718
+       Child: sleeping for 3 seconds
+       Child: sending SIGALRM to parent 7717
+       Parent: Alarm is fired! (got signal 14)
+       Parent: child finished, bye

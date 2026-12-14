@@ -1,0 +1,124 @@
+Q1. Write an AngularJS script for addition of two numbers using ng-init, ng-model & ng-bind.
+    And also demonstrate ng-show, ng-disabled, ng-click directives on button component. [13]
+
+Q2. Create a Node.js application that reads data from multiple files asynchronously using
+    promises and async/await. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip1_q1.html)
+----------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Addition</title>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-app="myApp" ng-controller="addCtrl" ng-init="a=10; b=20">
+
+<h2>Addition of Two Numbers</h2>
+First Number: <input type="number" ng-model="a"><br><br>
+Second Number: <input type="number" ng-model="b"><br><br>
+
+<button ng-click="add()" ng-disabled="a == null || b == null">Add</button>
+<button ng-click="clear()" ng-show="show">Clear</button>
+
+<h3 ng-show="show">Sum = <span ng-bind="sum"></span></h3>
+
+<script>
+var app = angular.module("myApp", []);
+app.controller("addCtrl", function($scope) {
+  $scope.show = false;
+
+  $scope.add = function() {
+    $scope.sum = $scope.a + $scope.b;
+    $scope.show = true;
+  };
+
+  $scope.clear = function() {
+    $scope.a = null;
+    $scope.b = null;
+    $scope.show = false;
+  };
+});
+</script>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip1_q2.js)
+--------------------------------
+
+const fs = require("fs").promises;
+
+const files = ["file1.txt", "file2.txt", "file3.txt"];
+
+// using promises - all files are read at the same time
+function readUsingPromise() {
+  return Promise.all(files.map(f => fs.readFile(f, "utf8")))
+    .then(data => {
+      console.log("--- Using Promises ---");
+      data.forEach((text, i) => console.log(files[i] + " : " + text.trim()));
+    })
+    .catch(err => console.log("Error: " + err.message));
+}
+
+// using async / await - files are read one after another
+async function readUsingAsync() {
+  try {
+    console.log("--- Using async/await ---");
+    for (const f of files) {
+      const text = await fs.readFile(f, "utf8");
+      console.log(f + " : " + text.trim());
+    }
+  } catch (err) {
+    console.log("Error: " + err.message);
+  }
+}
+
+async function main() {
+  await readUsingPromise();
+  await readUsingAsync();
+}
+
+main();
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip1 && cd ~/slip1
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip1_q1.html
+   Open it in Firefox:
+     firefox slip1_q1.html &
+   Page opens with 10 and 20. Click Add - the sum and the Clear button appear (ng-show).
+   Empty one box - the Add button gets disabled (ng-disabled).
+   AngularJS is loaded from the internet (CDN link), so the PC needs internet. If there is no
+   internet, keep angular.min.js in the same folder and write  src="angular.min.js"  in the
+   script tag. If the page shows {{ }} as it is, AngularJS is not loaded.
+
+3. Q2 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Make the three files to be read:
+     echo "This is file one" > file1.txt
+     echo "This is file two" > file2.txt
+     echo "This is file three" > file3.txt
+   Create the program, paste the Q2 code the same way:
+     nano slip1_q2.js
+   Run it:
+     node slip1_q2.js
+   Output:
+     --- Using Promises ---
+     file1.txt : This is file one
+     file2.txt : This is file two
+     file3.txt : This is file three
+     --- Using async/await ---
+     file1.txt : This is file one
+     file2.txt : This is file two
+     file3.txt : This is file three
+   To show error handling, delete one file (rm file2.txt) and run it again.

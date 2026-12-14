@@ -1,0 +1,121 @@
+Q1. Write an AngularJS script to print details of Employee (employee name, employee Id, Pin
+    code, address etc.) in tabular form using ng-repeat. [13]
+
+Q2. Develop an Express.js application that defines routes for Create operations on a
+    resource (User). [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip12_q1.html)
+-----------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Details</title>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-app="myApp" ng-controller="empCtrl">
+
+<h2>Employee Details</h2>
+<table border="1" cellpadding="8">
+  <tr>
+    <th>Employee Id</th>
+    <th>Employee Name</th>
+    <th>Designation</th>
+    <th>Address</th>
+    <th>Pin Code</th>
+  </tr>
+  <tr ng-repeat="e in employees">
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.post }}</td>
+    <td>{{ e.address }}</td>
+    <td>{{ e.pin }}</td>
+  </tr>
+</table>
+
+<script>
+var app = angular.module("myApp", []);
+app.controller("empCtrl", function($scope) {
+  $scope.employees = [
+    {id: 101, name: "Amit Patil", post: "Manager", address: "Kothrud, Pune", pin: 411038},
+    {id: 102, name: "Neha Joshi", post: "Developer", address: "College Road, Nashik", pin: 422005},
+    {id: 103, name: "Rahul Shinde", post: "Tester", address: "Hadapsar, Pune", pin: 411028},
+    {id: 104, name: "Priya Kale", post: "Clerk", address: "Andheri, Mumbai", pin: 400053},
+    {id: 105, name: "Sagar More", post: "Designer", address: "Satpur, Nashik", pin: 422007}
+  ];
+});
+</script>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip12_q2.js)
+---------------------------------
+
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+let users = [];
+
+// Create - add new user
+app.post("/users", (req, res) => {
+  const user = {
+    id: users.length + 1,
+    name: req.body.name,
+    email: req.body.email,
+    city: req.body.city
+  };
+  users.push(user);
+  res.status(201).json({ message: "User created", user: user });
+});
+
+// to check the added users
+app.get("/users", (req, res) => {
+  res.json(users);
+});
+
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/users");
+});
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip12 && cd ~/slip12
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip12_q1.html
+   Open it in Firefox:
+     firefox slip12_q1.html &
+   AngularJS is loaded from the internet (CDN link), so the PC needs internet. If there is no
+   internet, keep angular.min.js in the same folder and write  src="angular.min.js"  in the
+   script tag. If the page shows {{ }} as it is, AngularJS is not loaded.
+
+3. Q2 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Install Express in the folder (needs internet):
+     npm init -y
+     npm install express          (on Node older than 18:  npm install express@4)
+   Create the program, paste the Q2 code the same way:
+     nano slip12_q2.js
+   Run it and keep it running:
+     node slip12_q2.js
+   Open a second terminal (Ctrl+Shift+T) and send the requests:
+   Create:
+     curl -H "Content-Type: application/json" \
+       -d '{"name":"Amit","email":"amit@gmail.com","city":"Pune"}' localhost:3000/users
+   Output:
+     {"message":"User created","user":{"id":1,"name":"Amit","email":"amit@gmail.com","city":"Pune"}}
+   Open in Firefox:
+     http://localhost:3000/users        (the added users, [] before adding)
+   If curl is not found:  sudo apt install curl   (or send the same request from Postman)
+   Stop the server with Ctrl+C. The data is kept in an array, so it resets on every restart.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.

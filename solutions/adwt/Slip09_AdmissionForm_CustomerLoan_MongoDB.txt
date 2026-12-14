@@ -1,0 +1,133 @@
+Q1. Write an HTML 5 program for student registration form for college admission. Use input
+    type like search, email, date etc. [10]
+
+Q2. 1. Model the following Customer Loan information as a document database. Consider
+       Customer Loan information system where the customer can take many types of loans.
+       [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 10 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. List all customers whose name starts with 'D' character [3]
+       b. List the names of customer in descending order who has taken a loan from Pimpri
+          city. [3]
+       c. Display customer details having maximum loan amount. [3]
+       d. Update the address of customer whose name is "Mr. Patil" and loan_amt is greater
+          than 100000. [3]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip9.html)
+-------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>College Admission</title>
+<style>
+  body { font-family: Arial, sans-serif; background-color: #eef; }
+  form { width: 480px; margin: auto; background-color: white; padding: 20px; border: 1px solid gray; }
+  td { padding: 6px; }
+</style>
+</head>
+<body>
+<h2 style="text-align: center;">Student Registration Form</h2>
+<form>
+<table>
+  <tr><td>Search Course</td><td><input type="search" placeholder="e.g. M.Sc. Computer Science"></td></tr>
+  <tr><td>Full Name</td><td><input type="text" required></td></tr>
+  <tr><td>Email</td><td><input type="email" required></td></tr>
+  <tr><td>Date of Birth</td><td><input type="date"></td></tr>
+  <tr><td>Mobile No</td><td><input type="tel" pattern="[0-9]{10}"></td></tr>
+  <tr><td>Percentage</td><td><input type="number" min="0" max="100"></td></tr>
+  <tr><td>Gender</td>
+      <td><input type="radio" name="g"> Male <input type="radio" name="g"> Female</td></tr>
+  <tr><td>Course</td>
+      <td><select><option>B.Sc.</option><option>M.Sc.</option><option>BCA</option></select></td></tr>
+  <tr><td>Website</td><td><input type="url"></td></tr>
+  <tr><td>Photo</td><td><input type="file"></td></tr>
+  <tr><td></td><td><input type="submit" value="Register"> <input type="reset"></td></tr>
+</table>
+</form>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip9.js)
+-----------------------------
+
+Collections and fields:
+  customer : _id, name, address, phone
+  loan     : _id, cust_id, type, loan_amt, city
+
+use loandb
+db.dropDatabase()
+
+db.customer.insertMany([
+  {_id: 1, name: "Deepak", address: "Akurdi", phone: "9890011111"},
+  {_id: 2, name: "Mr. Patil", address: "Chinchwad", phone: "9890022222"},
+  {_id: 3, name: "Anjali", address: "Nigdi", phone: "9890033333"},
+  {_id: 4, name: "Dinesh", address: "Pimpri", phone: "9890044444"},
+  {_id: 5, name: "Rahul", address: "Bhosari", phone: "9890055555"},
+  {_id: 6, name: "Sneha", address: "Wakad", phone: "9890066666"},
+  {_id: 7, name: "Dhanashree", address: "Hadapsar", phone: "9890077777"},
+  {_id: 8, name: "Vikas", address: "Kothrud", phone: "9890088888"},
+  {_id: 9, name: "Kiran", address: "Pimpri", phone: "9890099999"},
+  {_id: 10, name: "Mahesh", address: "Aundh", phone: "9890000000"}
+])
+
+db.loan.insertMany([
+  {_id: 1, cust_id: 1, type: "Home", loan_amt: 2500000, city: "Pimpri"},
+  {_id: 2, cust_id: 2, type: "Car", loan_amt: 600000, city: "Pune"},
+  {_id: 3, cust_id: 3, type: "Education", loan_amt: 400000, city: "Pimpri"},
+  {_id: 4, cust_id: 4, type: "Personal", loan_amt: 90000, city: "Pune"},
+  {_id: 5, cust_id: 5, type: "Home", loan_amt: 3500000, city: "Pimpri"},
+  {_id: 6, cust_id: 6, type: "Gold", loan_amt: 50000, city: "Pune"},
+  {_id: 7, cust_id: 7, type: "Car", loan_amt: 700000, city: "Pimpri"},
+  {_id: 8, cust_id: 8, type: "Personal", loan_amt: 200000, city: "Pune"},
+  {_id: 9, cust_id: 9, type: "Bike", loan_amt: 80000, city: "Pimpri"},
+  {_id: 10, cust_id: 2, type: "Personal", loan_amt: 150000, city: "Pimpri"}
+])
+
+// a. customers whose name starts with D
+db.customer.find({name: /^D/})
+
+// b. names (descending) of customers who took loan from Pimpri
+var ids = db.loan.distinct("cust_id", {city: "Pimpri"})
+db.customer.find({_id: {$in: ids}}, {_id: 0, name: 1}).sort({name: -1})
+
+// c. customer details having maximum loan amount
+var l = db.loan.find().sort({loan_amt: -1}).limit(1).next()
+db.customer.find({_id: l.cust_id})
+
+// d. update address of Mr. Patil having loan_amt > 100000
+var ids = db.loan.distinct("cust_id", {loan_amt: {$gt: 100000}})
+db.customer.updateMany({name: "Mr. Patil", _id: {$in: ids}}, {$set: {address: "Ravet, Pune"}})
+db.customer.find({name: "Mr. Patil"})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip9 && cd ~/slip9
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip9.html
+   Open it in Firefox:
+     firefox slip9.html &
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip9.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip9.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip9.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use loandb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

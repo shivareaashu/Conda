@@ -1,0 +1,123 @@
+Q1. Develop an Express.js application that defines routes for Create operations on a
+    resource (Movie). [13]
+
+Q2. Create Angular application that print the name of students who play basketball using
+    filter and map method. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip11_q1.js)
+---------------------------------
+
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+let movies = [];
+
+// Create - add new movie
+app.post("/movies", (req, res) => {
+  const movie = {
+    id: movies.length + 1,
+    title: req.body.title,
+    director: req.body.director,
+    year: req.body.year
+  };
+  movies.push(movie);
+  res.status(201).json({ message: "Movie added", movie: movie });
+});
+
+// to check the added movies
+app.get("/movies", (req, res) => {
+  res.json(movies);
+});
+
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/movies");
+});
+
+
+Q2 Answer  (save as src/app/app.ts)
+-----------------------------------
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h2>Students who play Basketball</h2>
+    <ul>
+      <li *ngFor="let n of names">{{ n }}</li>
+    </ul>
+  `
+})
+export class App {
+  students = [
+    { id: 1, name: 'Amit', sport: 'Cricket' },
+    { id: 2, name: 'Neha', sport: 'Basketball' },
+    { id: 3, name: 'Rahul', sport: 'Football' },
+    { id: 4, name: 'Priya', sport: 'Basketball' },
+    { id: 5, name: 'Sagar', sport: 'Basketball' }
+  ];
+
+  // filter selects the basketball players, map takes only their names
+  names = this.students
+    .filter(s => s.sport === 'Basketball')
+    .map(s => s.name);
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip11 && cd ~/slip11
+
+2. Q1 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Install Express in the folder (needs internet):
+     npm init -y
+     npm install express          (on Node older than 18:  npm install express@4)
+   Create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip11_q1.js
+   Run it and keep it running:
+     node slip11_q1.js
+   Open a second terminal (Ctrl+Shift+T) and send the requests:
+   Create:
+     curl -H "Content-Type: application/json" \
+       -d '{"title":"Sairat","director":"Nagraj Manjule","year":2016}' localhost:3000/movies
+   Output:
+     {"message":"Movie added","movie":{"id":1,"title":"Sairat","director":"Nagraj Manjule","year":2016}}
+   Open in Firefox:
+     http://localhost:3000/movies        (the added movies, [] before adding)
+   If curl is not found:  sudo apt install curl   (or send the same request from Postman)
+   Stop the server with Ctrl+C. The data is kept in an array, so it resets on every restart.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.
+
+3. Q2 - check that Angular CLI is there:
+     ng version
+   If it is not found, install it as per the Node version (check with node -v):
+     sudo npm install -g @angular/cli          (Node 22 or newer)
+     sudo npm install -g @angular/cli@19       (Node 18 or 20)
+   Make the project (needs internet, takes a few minutes):
+     ng new myapp --defaults --skip-git
+     cd myapp
+     ls src/app
+   If it shows app.component.ts in place of app.ts (Angular 19 or older), use app.component.ts in
+   the steps below and write  export class AppComponent  in place of  export class App
+   If it shows app.module.ts (Angular 16), make the project again:
+     cd .. && rm -r myapp
+     ng new myapp --defaults --skip-git --standalone && cd myapp
+   Remove the ready-made file and paste the Q2 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     rm src/app/app.ts
+     nano src/app/app.ts
+   Start the app and open http://localhost:4200 in Firefox:
+     ng serve
+   Output: Neha, Priya, Sagar
+   Stop it with Ctrl+C.

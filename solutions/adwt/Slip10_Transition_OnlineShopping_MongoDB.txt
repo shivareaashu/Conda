@@ -1,0 +1,125 @@
+Q1. Create a web page that shows use of transition properties, transition delay and duration
+    effect. [10]
+
+Q2. 1. Model the following Online shopping information as a document database. Consider
+       online shopping where the customer can get different products from different brands.
+       Customers can rate the brands and products. [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 5 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. List the names of product whose warranty period is one year [3]
+       b. List the customers has done purchase on "15/08/2023". [3]
+       c. Display the names of products with brand which have highest rating. [3]
+       d. Display customers who stay in ...... city and billamt >50000. [3]
+    (Blanks taken as: d = Pune)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip10.html)
+--------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSS Transition</title>
+<style>
+  body { font-family: Arial, sans-serif; }
+  div {
+    width: 120px; height: 80px; margin: 20px;
+    background-color: tomato; color: white; padding: 10px;
+  }
+  #box1 { transition-property: width; transition-duration: 2s; }
+  #box2 { transition-property: width, background-color; transition-duration: 4s; }
+  #box3 { transition-property: width; transition-duration: 2s; transition-delay: 1s; }
+  div:hover { width: 400px; background-color: steelblue; }
+</style>
+</head>
+<body>
+<h2>Hover on each box</h2>
+<div id="box1">Duration 2s</div>
+<div id="box2">Duration 4s (width + colour)</div>
+<div id="box3">Delay 1s</div>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip10.js)
+------------------------------
+
+Collections and fields:
+  brand    : _id, name, rating
+  product  : _id, name, brand, price, warranty (years), rating
+  customer : _id, name, city, purchases[{product, date, billamt, rating}]
+
+use shopdb
+db.dropDatabase()
+
+db.brand.insertMany([
+  {_id: 1, name: "Samsung", rating: 4.5},
+  {_id: 2, name: "Sony", rating: 4.3},
+  {_id: 3, name: "LG", rating: 4.0},
+  {_id: 4, name: "Boat", rating: 3.8},
+  {_id: 5, name: "Apple", rating: 4.7}
+])
+
+db.product.insertMany([
+  {_id: 1, name: "Galaxy S23", brand: "Samsung", price: 75000, warranty: 1, rating: 4.4},
+  {_id: 2, name: "Bravia TV", brand: "Sony", price: 60000, warranty: 2, rating: 4.2},
+  {_id: 3, name: "LG Fridge", brand: "LG", price: 30000, warranty: 1, rating: 4.0},
+  {_id: 4, name: "Rockerz 450", brand: "Boat", price: 1500, warranty: 1, rating: 3.9},
+  {_id: 5, name: "iPhone 15", brand: "Apple", price: 80000, warranty: 1, rating: 4.8}
+])
+
+db.customer.insertMany([
+  {_id: 1, name: "Rohit", city: "Pune",
+   purchases: [{product: "iPhone 15", date: ISODate("2023-08-15"), billamt: 80000, rating: 5}]},
+  {_id: 2, name: "Swati", city: "Nashik",
+   purchases: [{product: "Rockerz 450", date: ISODate("2023-08-15"), billamt: 1500, rating: 4}]},
+  {_id: 3, name: "Ajay", city: "Pune",
+   purchases: [{product: "LG Fridge", date: ISODate("2023-07-01"), billamt: 30000, rating: 4}]},
+  {_id: 4, name: "Megha", city: "Pune",
+   purchases: [{product: "Galaxy S23", date: ISODate("2023-09-10"), billamt: 75000, rating: 4}]},
+  {_id: 5, name: "Nilesh", city: "Mumbai",
+   purchases: [{product: "Bravia TV", date: ISODate("2023-08-20"), billamt: 60000, rating: 3}]}
+])
+
+// a. products whose warranty period is one year
+db.product.find({warranty: 1}, {_id: 0, name: 1})
+
+// b. customers who purchased on 15/08/2023
+db.customer.find({"purchases.date": ISODate("2023-08-15")}, {_id: 0, name: 1})
+
+// c. product name with brand having highest rating
+db.product.find({}, {_id: 0, name: 1, brand: 1, rating: 1}).sort({rating: -1}).limit(1)
+
+// d. customers staying in Pune with billamt > 50000
+db.customer.find({city: "Pune", "purchases.billamt": {$gt: 50000}}, {_id: 0, name: 1, city: 1})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip10 && cd ~/slip10
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip10.html
+   Open it in Firefox:
+     firefox slip10.html &
+   Move the mouse over each box to see the effect.
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip10.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip10.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip10.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use shopdb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

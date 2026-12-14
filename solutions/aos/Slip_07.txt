@@ -1,0 +1,116 @@
+Q.1) Write a C Program that demonstrates redirection of standard output
+     to a file
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip7_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <fcntl.h>
+
+int main()
+{
+    int fd, saved;
+
+    printf("This line goes to the screen\n");
+    fflush(stdout);
+
+    fd = open("out.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd == -1) {
+        perror("open");
+        exit(1);
+    }
+
+    saved = dup(1);     /* keep a copy of the terminal */
+    dup2(fd, 1);        /* now fd 1 (stdout) points to out.txt */
+    close(fd);
+
+    printf("This line goes to out.txt\n");
+    printf("This one too\n");
+    fflush(stdout);
+
+    dup2(saved, 1);     /* back to the terminal */
+    close(saved);
+
+    printf("Standard output restored, check out.txt\n");
+    return 0;
+}
+
+========================================================================
+
+Q.2) Implement the following unix/linux command (use fork, pipe and exec
+     system call): ls -l | wc -l
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip7_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    if (fork() == 0) {          /* first child: ls -l */
+        dup2(fd[1], 1);
+        close(fd[0]);
+        close(fd[1]);
+        execlp("ls", "ls", "-l", NULL);
+        perror("ls");
+        exit(1);
+    }
+
+    if (fork() == 0) {          /* second child: wc -l */
+        dup2(fd[0], 0);
+        close(fd[0]);
+        close(fd[1]);
+        execlp("wc", "wc", "-l", NULL);
+        perror("wc");
+        exit(1);
+    }
+
+    close(fd[0]);
+    close(fd[1]);
+    wait(NULL);
+    wait(NULL);
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip7_q1.c   or   nano slip7_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip7_q1.c)
+   $ gcc slip7_q1.c -o slip7_q1
+   $ ./slip7_q1
+       This line goes to the screen
+       Standard output restored, check out.txt
+   $ cat out.txt
+       This line goes to out.txt
+       This one too
+
+Q.2  (slip7_q2.c)
+   $ gcc slip7_q2.c -o slip7_q2
+   $ ./slip7_q2
+       12
+   Verify with the real shell command, both numbers must be same:
+   $ ls -l | wc -l
+       12

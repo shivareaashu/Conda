@@ -1,0 +1,140 @@
+Q.1) Display all the files from current directory whose size is greater
+     that n Bytes Where n is accept from user
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip15_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <dirent.h>
+#include <sys/stat.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    struct stat st;
+    long n;
+    int count = 0;
+
+    printf("Enter size n (in bytes): ");
+    scanf("%ld", &n);
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    printf("Files larger than %ld bytes:\n", n);
+    while ((ep = readdir(dp)) != NULL) {
+        if (stat(ep->d_name, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > n) {
+            printf("%-25s %ld bytes\n", ep->d_name, (long)st.st_size);
+            count++;
+        }
+    }
+    closedir(dp);
+
+    printf("Total: %d file(s)\n", count);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program which creates a child process to run linux/ unix
+     command or any user defined program. The parent process set the
+     signal handler for death of child signal and Alarm signal. If a
+     child process does not complete its execution in 5 second then
+     parent process kills child process
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip15_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+
+pid_t pid;
+
+void child_handler(int sig)
+{
+    int status;
+
+    waitpid(pid, &status, 0);
+    if (WIFSIGNALED(status))
+        printf("Parent: child was killed (signal %d)\n", WTERMSIG(status));
+    else
+        printf("Parent: child completed in time, exit status %d\n", WEXITSTATUS(status));
+    exit(0);
+}
+
+void alarm_handler(int sig)
+{
+    printf("Parent: 5 seconds over, killing child %d\n", pid);
+    kill(pid, SIGKILL);
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc < 2) {
+        printf("Usage: %s command [args]\n", argv[0]);
+        return 1;
+    }
+
+    signal(SIGCHLD, child_handler);
+    signal(SIGALRM, alarm_handler);
+
+    pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        exit(1);
+    }
+    if (pid == 0) {
+        execvp(argv[1], &argv[1]);
+        perror("execvp");
+        exit(1);
+    }
+
+    printf("Parent: started child %d running %s\n", pid, argv[1]);
+    alarm(5);
+    while (1)
+        pause();
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip15_q1.c   or   nano slip15_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip15_q1.c)
+   $ gcc slip15_q1.c -o slip15_q1
+   $ ./slip15_q1
+       Enter size n (in bytes): 10
+       Files larger than 10 bytes:
+       c.txt                     20 bytes
+       b.txt                     3000 bytes
+       Total: 2 file(s)
+   (Your .c file and the compiled program will also be listed if bigger than n)
+
+Q.2  (slip15_q2.c)
+   $ gcc slip15_q2.c -o slip15_q2
+   Case 1 - command finishes within 5 seconds:
+   $ ./slip15_q2 ls -l
+       Parent: started child 7721 running ls
+       (ls -l output)
+       Parent: child completed in time, exit status 0
+   Case 2 - command takes longer than 5 seconds:
+   $ ./slip15_q2 sleep 20
+       Parent: started child 7724 running sleep
+       Parent: 5 seconds over, killing child 7724
+       Parent: child was killed (signal 9)

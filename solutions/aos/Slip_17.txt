@@ -1,0 +1,133 @@
+Q.1) Read the current directory and display the name of the files, no of
+     files in current directory
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip17_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    int count = 0;
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    printf("Files in current directory:\n");
+    while ((ep = readdir(dp)) != NULL) {
+        if (strcmp(ep->d_name, ".") == 0 || strcmp(ep->d_name, "..") == 0)
+            continue;
+        printf("%s\n", ep->d_name);
+        count++;
+    }
+    closedir(dp);
+
+    printf("\nTotal number of files: %d\n", count);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program to implement the following unix/linux command
+     (use fork, pipe and exec system call). Your program should block
+     the signal Ctrl-C and Ctrl-\ signal during the execution.  i. ls -l
+     | wc -l
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip17_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+    sigset_t set;
+
+    sigemptyset(&set);
+    sigaddset(&set, SIGINT);    /* Ctrl-C */
+    sigaddset(&set, SIGQUIT);   /* Ctrl-\ */
+    sigprocmask(SIG_BLOCK, &set, NULL);
+
+    printf("Ctrl-C and Ctrl-\\ are blocked. Try them in the next 5 seconds...\n");
+    sleep(5);
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    /* the blocked mask is inherited by the children and kept after exec */
+    if (fork() == 0) {
+        dup2(fd[1], 1);
+        close(fd[0]);
+        close(fd[1]);
+        execlp("ls", "ls", "-l", NULL);
+        perror("ls");
+        exit(1);
+    }
+
+    if (fork() == 0) {
+        dup2(fd[0], 0);
+        close(fd[0]);
+        close(fd[1]);
+        execlp("wc", "wc", "-l", NULL);
+        perror("wc");
+        exit(1);
+    }
+
+    close(fd[0]);
+    close(fd[1]);
+    wait(NULL);
+    wait(NULL);
+
+    printf("Program finished normally\n");
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip17_q1.c   or   nano slip17_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip17_q1.c)
+   $ gcc slip17_q1.c -o slip17_q1
+   $ ./slip17_q1
+   Sample output (your file names will differ):
+       Files in current directory:
+       a.txt
+       b.txt
+       mydir
+       slip17_q1.c
+       slip17_q1
+
+       Total number of files: 5
+   (Check the count with:  ls -A | wc -l)
+
+Q.2  (slip17_q2.c)
+   $ gcc slip17_q2.c -o slip17_q2
+   $ ./slip17_q2
+       Ctrl-C and Ctrl-\ are blocked. Try them in the next 5 seconds...
+       ^C^\                        <- pressing them does nothing
+       12
+       Program finished normally
+   Verify the count with:  ls -l | wc -l

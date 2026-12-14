@@ -1,0 +1,124 @@
+Q1. Create a 3D text, apply appropriate font, style, color. Use :Hover in the style selector
+    so that the 3D effects appear only when you hover over the text. [10]
+
+Q2. 1. Model the following information as a document database. A customer operates his bank
+       account, does various transactions and get the banking services. [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 5 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. List names of all customers whose first name starts with a "S" [3]
+       b. List all customers who has open an account on 1/1/2020 in ____ branch [3]
+       c. List the names customers where acctype="Saving" [3]
+       d. Count total no. of loan account holder of ....... branch [3]
+    (Blanks taken as: b = Nashik, d = Nashik)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip7.html)
+-------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>3D Text on Hover</title>
+<style>
+  body { background-color: #222; text-align: center; }
+  h1 {
+    margin-top: 150px;
+    font-family: Impact, Arial Black, sans-serif;
+    font-size: 80px;
+    font-style: italic;
+    color: orange;
+    cursor: pointer;
+  }
+  h1:hover {
+    text-shadow: 1px 1px 0 #c76b00, 2px 2px 0 #c76b00, 3px 3px 0 #c76b00,
+                 4px 4px 0 #c76b00, 5px 5px 0 #c76b00, 6px 6px 0 #c76b00,
+                 8px 8px 10px black;
+  }
+</style>
+</head>
+<body>
+<h1>HOVER ON ME</h1>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip7.js)
+-----------------------------
+
+Collections and fields:
+  customer    : _id, fname, lname, city, services[]
+  account     : _id (account no), cust_id, branch, acctype, open_date, balance
+  transaction : _id, acc_no, type, amount, date
+
+use bankdb
+db.dropDatabase()
+
+db.customer.insertMany([
+  {_id: 1, fname: "Sanjay", lname: "Patil", city: "Nashik", services: ["ATM", "Net Banking"]},
+  {_id: 2, fname: "Rekha", lname: "Joshi", city: "Pune", services: ["ATM"]},
+  {_id: 3, fname: "Suresh", lname: "Kale", city: "Nashik", services: ["Locker", "ATM"]},
+  {_id: 4, fname: "Anita", lname: "More", city: "Mumbai", services: ["Net Banking"]},
+  {_id: 5, fname: "Sunil", lname: "Pawar", city: "Nashik", services: ["ATM", "SMS Alert"]}
+])
+
+db.account.insertMany([
+  {_id: 1001, cust_id: 1, branch: "Nashik", acctype: "Saving", open_date: ISODate("2020-01-01"), balance: 25000},
+  {_id: 1002, cust_id: 2, branch: "Pune", acctype: "Current", open_date: ISODate("2019-05-10"), balance: 80000},
+  {_id: 1003, cust_id: 3, branch: "Nashik", acctype: "Loan", open_date: ISODate("2020-01-01"), balance: -300000},
+  {_id: 1004, cust_id: 4, branch: "Mumbai", acctype: "Saving", open_date: ISODate("2021-03-15"), balance: 15000},
+  {_id: 1005, cust_id: 5, branch: "Nashik", acctype: "Loan", open_date: ISODate("2022-07-20"), balance: -150000},
+  {_id: 1006, cust_id: 1, branch: "Nashik", acctype: "Loan", open_date: ISODate("2021-11-11"), balance: -500000}
+])
+
+db.transaction.insertMany([
+  {_id: 1, acc_no: 1001, type: "Deposit", amount: 5000, date: ISODate("2023-01-05")},
+  {_id: 2, acc_no: 1002, type: "Withdraw", amount: 2000, date: ISODate("2023-01-06")},
+  {_id: 3, acc_no: 1004, type: "Deposit", amount: 10000, date: ISODate("2023-02-01")},
+  {_id: 4, acc_no: 1003, type: "EMI", amount: 8000, date: ISODate("2023-02-10")},
+  {_id: 5, acc_no: 1001, type: "Withdraw", amount: 1500, date: ISODate("2023-03-01")}
+])
+
+// a. customers whose first name starts with S
+db.customer.find({fname: /^S/}, {_id: 0, fname: 1, lname: 1})
+
+// b. customers who opened account on 1/1/2020 in Nashik branch
+var ids = db.account.distinct("cust_id", {open_date: ISODate("2020-01-01"), branch: "Nashik"})
+db.customer.find({_id: {$in: ids}})
+
+// c. names of customers with Saving account
+var ids = db.account.distinct("cust_id", {acctype: "Saving"})
+db.customer.find({_id: {$in: ids}}, {_id: 0, fname: 1, lname: 1})
+
+// d. count loan account holders of Nashik branch
+db.account.countDocuments({acctype: "Loan", branch: "Nashik"})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip7 && cd ~/slip7
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip7.html
+   Open it in Firefox:
+     firefox slip7.html &
+   Move the mouse over the text to see the effect.
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip7.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip7.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip7.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use bankdb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

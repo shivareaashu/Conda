@@ -1,0 +1,138 @@
+Q1. Create a Node.js application that reads data from multiple files asynchronously using
+    promises and async/await. [13]
+
+Q2. Develop an Express.js application that defines routes for Create and Read operations on
+    a resource (User). [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip7_q1.js)
+--------------------------------
+
+const fs = require("fs").promises;
+
+const files = ["file1.txt", "file2.txt", "file3.txt"];
+
+// using promises - all files are read at the same time
+function readUsingPromise() {
+  return Promise.all(files.map(f => fs.readFile(f, "utf8")))
+    .then(data => {
+      console.log("--- Using Promises ---");
+      data.forEach((text, i) => console.log(files[i] + " : " + text.trim()));
+    })
+    .catch(err => console.log("Error: " + err.message));
+}
+
+// using async / await - files are read one after another
+async function readUsingAsync() {
+  try {
+    console.log("--- Using async/await ---");
+    for (const f of files) {
+      const text = await fs.readFile(f, "utf8");
+      console.log(f + " : " + text.trim());
+    }
+  } catch (err) {
+    console.log("Error: " + err.message);
+  }
+}
+
+async function main() {
+  await readUsingPromise();
+  await readUsingAsync();
+}
+
+main();
+
+
+Q2 Answer  (save as slip7_q2.js)
+--------------------------------
+
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+let users = [
+  { id: 1, name: "Amit", email: "amit@gmail.com" },
+  { id: 2, name: "Neha", email: "neha@gmail.com" }
+];
+
+// Create - add new user
+app.post("/users", (req, res) => {
+  const user = {
+    id: users.length + 1,
+    name: req.body.name,
+    email: req.body.email
+  };
+  users.push(user);
+  res.status(201).json({ message: "User added", user: user });
+});
+
+// Read - all users
+app.get("/users", (req, res) => {
+  res.json(users);
+});
+
+// Read - one user by id
+app.get("/users/:id", (req, res) => {
+  const user = users.find(u => u.id == req.params.id);
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+  res.json(user);
+});
+
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/users");
+});
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip7 && cd ~/slip7
+
+2. Q1 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Make the three files to be read:
+     echo "This is file one" > file1.txt
+     echo "This is file two" > file2.txt
+     echo "This is file three" > file3.txt
+   Create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip7_q1.js
+   Run it:
+     node slip7_q1.js
+   Output:
+     --- Using Promises ---
+     file1.txt : This is file one
+     file2.txt : This is file two
+     file3.txt : This is file three
+     --- Using async/await ---
+     file1.txt : This is file one
+     file2.txt : This is file two
+     file3.txt : This is file three
+   To show error handling, delete one file (rm file2.txt) and run it again.
+
+3. Q2 - install Express in the folder (needs internet):
+     npm init -y
+     npm install express          (on Node older than 18:  npm install express@4)
+   Create the program, paste the Q2 code the same way:
+     nano slip7_q2.js
+   Run it and keep it running:
+     node slip7_q2.js
+   Open a second terminal (Ctrl+Shift+T) and send the requests:
+   Create:
+     curl -H "Content-Type: application/json" \
+       -d '{"name":"Rahul","email":"rahul@gmail.com"}' localhost:3000/users
+   Output:
+     {"message":"User added","user":{"id":3,"name":"Rahul","email":"rahul@gmail.com"}}
+   Open in Firefox:
+     http://localhost:3000/users        (all users)
+     http://localhost:3000/users/1      (one user)
+     http://localhost:3000/users/9      (User not found)
+   If curl is not found:  sudo apt install curl   (or send the same request from Postman)
+   Stop the server with Ctrl+C. The data is kept in an array, so it resets on every restart.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.

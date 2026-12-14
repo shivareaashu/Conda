@@ -1,0 +1,161 @@
+Q.1) Display all the files from current directory which are created in
+     particular month
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip16_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <dirent.h>
+#include <sys/stat.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    struct stat st;
+    struct tm *t;
+    int month, count = 0;
+
+    printf("Enter month number (1-12): ");
+    scanf("%d", &month);
+    if (month < 1 || month > 12) {
+        printf("Invalid month\n");
+        return 1;
+    }
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    while ((ep = readdir(dp)) != NULL) {
+        if (strcmp(ep->d_name, ".") == 0 || strcmp(ep->d_name, "..") == 0)
+            continue;
+        if (stat(ep->d_name, &st) == -1)
+            continue;
+
+        /* Linux stat() has no creation time, so the modification
+           time (the date shown by ls -l) is used */
+        t = localtime(&st.st_mtime);
+        if (t->tm_mon + 1 == month) {
+            printf("%-25s %02d-%02d-%d\n", ep->d_name, t->tm_mday, t->tm_mon + 1, t->tm_year + 1900);
+            count++;
+        }
+    }
+    closedir(dp);
+
+    if (count == 0)
+        printf("No files found for month %d\n", month);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program which create a child process which catch a signal
+     sighup, sigint and sigquit. The Parent process send a sighup or
+     sigint signal after every 3 seconds, at the end of 30 second parent
+     send sigquit signal to child and child terminates my displaying
+     message "My DADDY has Killed me!!!".
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip16_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+
+void child_handler(int sig)
+{
+    if (sig == SIGHUP)
+        printf("Child: received SIGHUP\n");
+    else if (sig == SIGINT)
+        printf("Child: received SIGINT\n");
+    else if (sig == SIGQUIT) {
+        printf("My DADDY has Killed me!!!\n");
+        exit(0);
+    }
+}
+
+int main()
+{
+    pid_t pid;
+    int t;
+
+    pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        exit(1);
+    }
+
+    if (pid == 0) {
+        signal(SIGHUP, child_handler);
+        signal(SIGINT, child_handler);
+        signal(SIGQUIT, child_handler);
+        while (1)
+            pause();
+    }
+
+    for (t = 3; t <= 30; t += 3) {
+        sleep(3);
+        if (t == 30) {
+            printf("Parent (%2d sec): sending SIGQUIT\n", t);
+            kill(pid, SIGQUIT);
+        } else if (t % 2) {
+            printf("Parent (%2d sec): sending SIGHUP\n", t);
+            kill(pid, SIGHUP);
+        } else {
+            printf("Parent (%2d sec): sending SIGINT\n", t);
+            kill(pid, SIGINT);
+        }
+    }
+
+    wait(NULL);
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip16_q1.c   or   nano slip16_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip16_q1.c)
+   $ gcc slip16_q1.c -o slip16_q1
+   Make one file with an old date to test (optional):
+   $ touch -t 202503151200 old_march.txt
+   $ ./slip16_q1
+       Enter month number (1-12): 3
+       old_march.txt             15-03-2025
+   $ ./slip16_q1
+       Enter month number (1-12): 12
+       a.txt                     11-12-2026
+       b.txt                     11-12-2026
+       ...
+   (Dates match the ones shown by  ls -l)
+
+Q.2  (slip16_q2.c)
+   $ gcc slip16_q2.c -o slip16_q2
+   $ ./slip16_q2            (takes 30 seconds)
+   Sample output:
+       Parent ( 3 sec): sending SIGHUP
+       Child: received SIGHUP
+       Parent ( 6 sec): sending SIGINT
+       Child: received SIGINT
+       ...  (same pattern every 3 seconds)  ...
+       Parent (27 sec): sending SIGHUP
+       Child: received SIGHUP
+       Parent (30 sec): sending SIGQUIT
+       My DADDY has Killed me!!!

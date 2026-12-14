@@ -1,0 +1,135 @@
+Q1. Write the HTML5 code for generating the form as shown below. Apply the internal CSS to
+    the following form to change the font size of the heading to 6pt and change the color to
+    red and also change the background color to yellow. [10]
+    (Form in the slip: heading 'Project Management', Project Name, Assigned to (dropdown),
+    Start Date, End Date, Priority - High / Average / Low, Description, green Submit and
+    blue Clear buttons.)
+
+Q2. 1. Model the following Property system as a document database. Consider a set of
+       Property, Owner. One owner can buy many properties. [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 05 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. Display area wise property details. [3]
+       b. Display property owned by 'Mr.Patil' having minimum rate. [3]
+       c. Give the details of owner whose property is at "Nashik". [3]
+       d. Display area of property whose rate is less than 100000. [3]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip1.html)
+-------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Project Management</title>
+<style>
+  body { background-color: yellow; font-family: Arial, sans-serif; }
+  h2 { font-size: 6pt; color: red; text-align: center; text-decoration: underline; }
+  form { width: 430px; margin: auto; padding: 15px; background-color: #6ff7f2; }
+  td { padding: 8px; font-size: 13px; font-weight: bold; }
+  .btn1 { background-color: limegreen; color: white; border: none; padding: 6px 18px; }
+  .btn2 { background-color: royalblue; color: white; border: none; padding: 6px 18px; }
+</style>
+</head>
+<body>
+<h2>Project Management</h2>
+<form>
+<table>
+  <tr><td>Project Name</td><td><input type="text" placeholder="project name"></td></tr>
+  <tr><td>Assigned to</td>
+      <td><select>
+            <option>Er Merry Petision</option>
+            <option>Er Amit Shah</option>
+            <option>Er Neha Joshi</option>
+          </select></td></tr>
+  <tr><td>Start Date</td><td><input type="date"></td></tr>
+  <tr><td>End Date</td><td><input type="date"></td></tr>
+  <tr><td>Priority</td>
+      <td><input type="radio" name="p"> High
+          <input type="radio" name="p"> Average
+          <input type="radio" name="p"> Low</td></tr>
+  <tr><td>Description</td><td><textarea rows="2" cols="30"></textarea></td></tr>
+  <tr><td></td>
+      <td><input type="submit" value="Submit" class="btn1">
+          <input type="reset" value="Clear" class="btn2"></td></tr>
+</table>
+</form>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip1.js)
+-----------------------------
+
+Collections and fields:
+  owner    : _id, name, phone, city
+  property : _id, owner_id, area, city, type, rate
+  One owner -> many properties, so every property keeps its owner's _id in owner_id.
+
+use propertydb
+db.dropDatabase()
+
+db.owner.insertMany([
+  {_id: 1, name: "Mr.Patil", phone: "9822011111", city: "Nashik"},
+  {_id: 2, name: "Mr.Joshi", phone: "9822022222", city: "Pune"},
+  {_id: 3, name: "Mrs.Kale", phone: "9822033333", city: "Nashik"},
+  {_id: 4, name: "Mr.Shinde", phone: "9822044444", city: "Mumbai"},
+  {_id: 5, name: "Ms.More", phone: "9822055555", city: "Pune"}
+])
+
+db.property.insertMany([
+  {_id: 101, owner_id: 1, area: "College Road", city: "Nashik", type: "Flat", rate: 4500000},
+  {_id: 102, owner_id: 1, area: "Satpur", city: "Nashik", type: "Plot", rate: 90000},
+  {_id: 103, owner_id: 2, area: "Kothrud", city: "Pune", type: "Flat", rate: 6500000},
+  {_id: 104, owner_id: 3, area: "College Road", city: "Nashik", type: "Shop", rate: 2500000},
+  {_id: 105, owner_id: 4, area: "Andheri", city: "Mumbai", type: "Flat", rate: 9500000},
+  {_id: 106, owner_id: 5, area: "Kothrud", city: "Pune", type: "Plot", rate: 80000},
+  {_id: 107, owner_id: 1, area: "Panchavati", city: "Nashik", type: "Flat", rate: 3200000}
+])
+
+// a. area wise property details
+db.property.aggregate([
+  {$group: {_id: "$area", properties: {$push: {pno: "$_id", type: "$type", rate: "$rate"}}}},
+  {$sort: {_id: 1}}
+])
+
+// b. property of Mr.Patil having minimum rate
+var o = db.owner.findOne({name: "Mr.Patil"})
+db.property.find({owner_id: o._id}).sort({rate: 1}).limit(1)
+
+// c. owner whose property is at Nashik
+var ids = db.property.distinct("owner_id", {city: "Nashik"})
+db.owner.find({_id: {$in: ids}})
+
+// d. area of property whose rate < 100000
+db.property.find({rate: {$lt: 100000}}, {_id: 0, area: 1, rate: 1})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip1 && cd ~/slip1
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip1.html
+   Open it in Firefox:
+     firefox slip1.html &
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip1.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip1.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip1.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use propertydb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

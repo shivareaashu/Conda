@@ -1,0 +1,122 @@
+Q.1) Take multiple files as Command Line Arguments and print their file
+     type and inode number
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip19_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <sys/stat.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat st;
+    char *type;
+    int i;
+
+    if (argc < 2) {
+        printf("Usage: %s file1 file2 ...\n", argv[0]);
+        return 1;
+    }
+
+    for (i = 1; i < argc; i++) {
+        if (lstat(argv[i], &st) == -1) {
+            perror(argv[i]);
+            continue;
+        }
+
+        if (S_ISREG(st.st_mode))       type = "Regular file";
+        else if (S_ISDIR(st.st_mode))  type = "Directory";
+        else if (S_ISCHR(st.st_mode))  type = "Character device";
+        else if (S_ISBLK(st.st_mode))  type = "Block device";
+        else if (S_ISFIFO(st.st_mode)) type = "FIFO / pipe";
+        else if (S_ISLNK(st.st_mode))  type = "Symbolic link";
+        else if (S_ISSOCK(st.st_mode)) type = "Socket";
+        else                           type = "Unknown";
+
+        printf("%-15s inode = %-10lu type = %s\n", argv[i], (unsigned long)st.st_ino, type);
+    }
+    return 0;
+}
+
+========================================================================
+
+Q.2) Implement the following unix/linux command (use fork, pipe and exec
+     system call): ls -l | wc -l
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip19_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    if (fork() == 0) {          /* first child: ls -l */
+        dup2(fd[1], 1);
+        close(fd[0]);
+        close(fd[1]);
+        execlp("ls", "ls", "-l", NULL);
+        perror("ls");
+        exit(1);
+    }
+
+    if (fork() == 0) {          /* second child: wc -l */
+        dup2(fd[0], 0);
+        close(fd[0]);
+        close(fd[1]);
+        execlp("wc", "wc", "-l", NULL);
+        perror("wc");
+        exit(1);
+    }
+
+    close(fd[0]);
+    close(fd[1]);
+    wait(NULL);
+    wait(NULL);
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip19_q1.c   or   nano slip19_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip19_q1.c)
+   Make some test files (optional):
+       echo hello > a.txt ; mkdir mydir ; mkfifo myfifo ; ln -s a.txt link1
+   $ gcc slip19_q1.c -o slip19_q1
+   $ ./slip19_q1 a.txt mydir /dev/null /dev/loop0 myfifo link1
+   Sample output (inode numbers will differ):
+       a.txt           inode = 1835114    type = Regular file
+       mydir           inode = 1835117    type = Directory
+       /dev/null       inode = 5          type = Character device
+       /dev/loop0      inode = 189        type = Block device
+       myfifo          inode = 1835118    type = FIFO / pipe
+       link1           inode = 1835119    type = Symbolic link
+   (Check inode numbers with:  ls -i a.txt)
+
+Q.2  (slip19_q2.c)
+   $ gcc slip19_q2.c -o slip19_q2
+   $ ./slip19_q2
+       12
+   Verify with the real shell command, both numbers must be same:
+   $ ls -l | wc -l
+       12

@@ -1,0 +1,131 @@
+Q.1) Display all the files from current directory whose size is greater
+     that n Bytes Where n is accept from user.
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip14_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <dirent.h>
+#include <sys/stat.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    struct stat st;
+    long n;
+    int count = 0;
+
+    printf("Enter size n (in bytes): ");
+    scanf("%ld", &n);
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    printf("Files larger than %ld bytes:\n", n);
+    while ((ep = readdir(dp)) != NULL) {
+        if (stat(ep->d_name, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > n) {
+            printf("%-25s %ld bytes\n", ep->d_name, (long)st.st_size);
+            count++;
+        }
+    }
+    closedir(dp);
+
+    printf("Total: %d file(s)\n", count);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program to find file properties such as inode number,
+     number of hard link, File permissions, File size, File access and
+     modification time and so on of a given file using stat() system
+     call.
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip14_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <time.h>
+#include <sys/stat.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat st;
+    char perm[11] = "----------";
+    char *rwx = "rwxrwxrwx";
+    int i;
+
+    if (argc != 2) {
+        printf("Usage: %s filename\n", argv[0]);
+        return 1;
+    }
+    if (stat(argv[1], &st) == -1) {
+        perror("stat");
+        return 1;
+    }
+
+    if (S_ISDIR(st.st_mode))
+        perm[0] = 'd';
+    for (i = 0; i < 9; i++)
+        if (st.st_mode & (0400 >> i))
+            perm[i + 1] = rwx[i];
+
+    printf("File name          : %s\n", argv[1]);
+    printf("Inode number       : %lu\n", (unsigned long)st.st_ino);
+    printf("No. of hard links  : %lu\n", (unsigned long)st.st_nlink);
+    printf("Permissions        : %s (%o)\n", perm, st.st_mode & 0777);
+    printf("File size          : %ld bytes\n", (long)st.st_size);
+    printf("Owner UID / GID    : %d / %d\n", st.st_uid, st.st_gid);
+    printf("Block size         : %ld\n", (long)st.st_blksize);
+    printf("Blocks allocated   : %ld\n", (long)st.st_blocks);
+    printf("Last access time   : %s", ctime(&st.st_atime));
+    printf("Last modified time : %s", ctime(&st.st_mtime));
+    printf("Last status change : %s", ctime(&st.st_ctime));
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip14_q1.c   or   nano slip14_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip14_q1.c)
+   $ gcc slip14_q1.c -o slip14_q1
+   $ ./slip14_q1
+       Enter size n (in bytes): 10
+       Files larger than 10 bytes:
+       c.txt                     20 bytes
+       b.txt                     3000 bytes
+       Total: 2 file(s)
+   (Your .c file and the compiled program will also be listed if bigger than n)
+
+Q.2  (slip14_q2.c)
+   $ gcc slip14_q2.c -o slip14_q2
+   $ head -c 3000 /dev/zero > b.txt        (any file will do)
+   $ ./slip14_q2 b.txt
+   Sample output:
+       File name          : b.txt
+       Inode number       : 1835115
+       No. of hard links  : 1
+       Permissions        : -rw-r--r-- (644)
+       File size          : 3000 bytes
+       Owner UID / GID    : 1000 / 1000
+       Block size         : 4096
+       Blocks allocated   : 8
+       Last access time   : Fri Dec 11 20:14:19 2026
+       Last modified time : Fri Dec 11 20:14:19 2026
+       Last status change : Fri Dec 11 20:14:19 2026
+   (Compare with:  ls -li b.txt   or   stat b.txt)

@@ -1,0 +1,148 @@
+Q1. Create a web page being rendered in the browser consists of many things - logo,
+    informative text, pictures, hyperlinks, navigational structure and table. [10]
+
+Q2. 1. Model the following information as a document database. A customer can take different
+       policies and get the benefit. There are different types of policies provided by
+       various companies. [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 5 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. List the details of customers who have taken "Komal Jeevan" Policy [3]
+       b. Display average premium amount [3]
+       c. Increase the premium amount by 5% for policy type="Monthly" [3]
+       d. Count no. of customers who have taken policy type "half yearly". [3]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip6.html)
+-------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Green Valley College</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; }
+  .top { background-color: darkgreen; color: white; padding: 10px; }
+  .top img { width: 60px; vertical-align: middle; }
+  .top span { font-size: 26px; margin-left: 10px; }
+  nav { background-color: #333; padding: 10px; }
+  nav a { color: white; margin-right: 20px; text-decoration: none; }
+  .main { padding: 15px; }
+  .main img { width: 250px; border: 1px solid gray; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid black; padding: 6px 12px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="logo.png" alt="logo"><span>Green Valley College</span>
+</div>
+<nav>
+  <a href="#">Home</a>
+  <a href="#courses">Courses</a>
+  <a href="#gallery">Gallery</a>
+  <a href="https://www.unipune.ac.in" target="_blank">University Site</a>
+</nav>
+<div class="main">
+  <h2>About Us</h2>
+  <p>Green Valley College was started in 1995. It offers science, commerce and computer courses.
+     The college has a big library, computer labs and a sports ground.</p>
+
+  <h2 id="gallery">Gallery</h2>
+  <img src="1.jpg" alt="campus">
+  <img src="2.jpg" alt="lab">
+
+  <h2 id="courses">Courses</h2>
+  <table>
+    <tr><th>Course</th><th>Duration</th><th>Seats</th></tr>
+    <tr><td>B.Sc. Computer Science</td><td>3 Years</td><td>120</td></tr>
+    <tr><td>M.Sc. Computer Science</td><td>2 Years</td><td>60</td></tr>
+    <tr><td>BCA</td><td>3 Years</td><td>80</td></tr>
+  </table>
+</div>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip6.js)
+-----------------------------
+
+Collections and fields:
+  company  : _id, name, city
+  policy   : _id, name, company_id, type, premium, benefit
+  customer : _id, name, city, policies[] (policy _ids)
+
+use insurancedb
+db.dropDatabase()
+
+db.company.insertMany([
+  {_id: 1, name: "LIC", city: "Mumbai"},
+  {_id: 2, name: "HDFC Life", city: "Mumbai"},
+  {_id: 3, name: "SBI Life", city: "Mumbai"},
+  {_id: 4, name: "Bajaj Allianz", city: "Pune"},
+  {_id: 5, name: "Max Life", city: "Delhi"}
+])
+
+db.policy.insertMany([
+  {_id: 1, name: "Komal Jeevan", company_id: 1, type: "Monthly", premium: 1000, benefit: "Child plan"},
+  {_id: 2, name: "Jeevan Anand", company_id: 1, type: "Yearly", premium: 12000, benefit: "Endowment"},
+  {_id: 3, name: "Click 2 Protect", company_id: 2, type: "Half Yearly", premium: 6000, benefit: "Term cover"},
+  {_id: 4, name: "Smart Shield", company_id: 3, type: "Monthly", premium: 1500, benefit: "Term cover"},
+  {_id: 5, name: "Life Goal", company_id: 4, type: "Half Yearly", premium: 5000, benefit: "Savings"}
+])
+
+db.customer.insertMany([
+  {_id: 1, name: "Rohan", city: "Nashik", policies: [1, 3]},
+  {_id: 2, name: "Priya", city: "Pune", policies: [2]},
+  {_id: 3, name: "Sachin", city: "Nashik", policies: [1, 5]},
+  {_id: 4, name: "Kavita", city: "Mumbai", policies: [4]},
+  {_id: 5, name: "Manoj", city: "Pune", policies: [3, 5]}
+])
+
+// a. customers who have taken Komal Jeevan policy
+var p = db.policy.findOne({name: "Komal Jeevan"})
+db.customer.find({policies: p._id})
+
+// b. average premium amount
+db.policy.aggregate([{$group: {_id: null, avg_premium: {$avg: "$premium"}}}])
+
+// c. increase premium by 5% for Monthly policies
+db.policy.updateMany({type: "Monthly"}, {$mul: {premium: 1.05}})
+db.policy.find({type: "Monthly"}, {_id: 0, name: 1, premium: 1})
+
+// d. count customers who have taken Half Yearly policy
+var ids = db.policy.distinct("_id", {type: "Half Yearly"})
+db.customer.countDocuments({policies: {$in: ids}})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip6 && cd ~/slip6
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip6.html
+   The page needs pictures 1.jpg 2.jpg 3.jpg and a logo.png in the same folder.
+   Copy any photos, or copy Ubuntu's wallpapers with these two lines:
+     i=1; for f in /usr/share/backgrounds/*.jpg /usr/share/backgrounds/*.png; do [ -f "$f" ] && cp "$f" $i.jpg && i=$((i+1)); [ $i -gt 4 ] && break; done
+     cp 4.jpg logo.png
+   Open it in Firefox:
+     firefox slip6.html &
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip6.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip6.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip6.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use insurancedb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

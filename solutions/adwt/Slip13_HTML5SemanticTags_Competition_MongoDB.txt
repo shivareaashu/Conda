@@ -1,0 +1,144 @@
+Q1. Create a useful web with the following information and structure using HTML5 tags like:
+    <header>, <footer>, <nav>, <aside>, <section> [10]
+
+Q2. 1. Model the following Student Competition information as a document database. Consider
+       Student competition information where the student can participate in many
+       competitions. [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 10 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. Display average no. of students participating in each competition. [3]
+       b. Find the number of student for programming competition. [3]
+       c. Display the names of first three winners of each competition. [3]
+       d. Display students from class 'FY' and participated in 'E-Rangoli' Competition. [3]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip13.html)
+--------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Nashik Tourism</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; }
+  header { background-color: teal; color: white; padding: 15px; text-align: center; }
+  nav { background-color: #333; padding: 10px; }
+  nav a { color: white; margin-right: 15px; text-decoration: none; }
+  aside { float: right; width: 25%; background-color: #f2f2f2; padding: 10px; }
+  section { float: left; width: 65%; padding: 10px; }
+  footer { clear: both; background-color: teal; color: white; text-align: center; padding: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nashik Tourism</h1>
+</header>
+<nav>
+  <a href="#">Home</a>
+  <a href="#places">Places</a>
+  <a href="#contact">Contact</a>
+</nav>
+<aside>
+  <h3>Quick Facts</h3>
+  <p>Best time: Oct - Mar</p>
+  <p>Famous for: Grapes and Kumbh Mela</p>
+</aside>
+<section id="places">
+  <h2>Places to Visit</h2>
+  <p>Trimbakeshwar Temple is one of the twelve Jyotirlingas.</p>
+  <p>Sula Vineyards is famous for grape farms.</p>
+  <p>Pandavleni Caves are 2000 year old rock-cut caves.</p>
+</section>
+<footer id="contact">
+  <p>Contact: info@nashiktourism.in | &copy; 2025</p>
+</footer>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip13.js)
+------------------------------
+
+Collections and fields:
+  competition : _id, name, date, venue
+  student     : _id, name, class, comps[{name, rank}]
+
+use competitiondb
+db.dropDatabase()
+
+db.competition.insertMany([
+  {_id: 1, name: "Programming", date: "2024-01-10", venue: "Lab 1"},
+  {_id: 2, name: "E-Rangoli", date: "2024-01-11", venue: "Lab 2"},
+  {_id: 3, name: "Quiz", date: "2024-01-12", venue: "Hall"},
+  {_id: 4, name: "Debate", date: "2024-01-13", venue: "Hall"},
+  {_id: 5, name: "Poster", date: "2024-01-14", venue: "Room 5"},
+  {_id: 6, name: "Web Design", date: "2024-01-15", venue: "Lab 1"},
+  {_id: 7, name: "Essay", date: "2024-01-16", venue: "Room 3"},
+  {_id: 8, name: "Elocution", date: "2024-01-17", venue: "Hall"},
+  {_id: 9, name: "Photography", date: "2024-01-18", venue: "Campus"},
+  {_id: 10, name: "Treasure Hunt", date: "2024-01-19", venue: "Campus"}
+])
+
+db.student.insertMany([
+  {_id: 1, name: "Sneha", class: "FY", comps: [{name: "Programming", rank: 1}, {name: "E-Rangoli", rank: 2}]},
+  {_id: 2, name: "Rohit", class: "SY", comps: [{name: "Programming", rank: 2}, {name: "Quiz", rank: 1}]},
+  {_id: 3, name: "Anjali", class: "FY", comps: [{name: "E-Rangoli", rank: 1}, {name: "Quiz", rank: 3}]},
+  {_id: 4, name: "Vikas", class: "TY", comps: [{name: "Programming", rank: 3}, {name: "Debate", rank: 1}]},
+  {_id: 5, name: "Pooja", class: "FY", comps: [{name: "E-Rangoli", rank: 3}, {name: "Debate", rank: 2}]},
+  {_id: 6, name: "Karan", class: "SY", comps: [{name: "Quiz", rank: 2}, {name: "Programming", rank: 4}]},
+  {_id: 7, name: "Neha", class: "TY", comps: [{name: "Debate", rank: 3}, {name: "E-Rangoli", rank: 4}]},
+  {_id: 8, name: "Amit", class: "FY", comps: [{name: "Programming", rank: 5}, {name: "Quiz", rank: 4}]},
+  {_id: 9, name: "Priya", class: "SY", comps: [{name: "E-Rangoli", rank: 5}, {name: "Debate", rank: 4}]},
+  {_id: 10, name: "Sagar", class: "TY", comps: [{name: "Quiz", rank: 5}, {name: "Programming", rank: 6}]}
+])
+
+// a. average no. of students participating in each competition
+db.student.aggregate([
+  {$unwind: "$comps"},
+  {$group: {_id: "$comps.name", count: {$sum: 1}}},
+  {$group: {_id: null, avg_students: {$avg: "$count"}}}
+])
+
+// b. number of students for Programming competition
+db.student.countDocuments({"comps.name": "Programming"})
+
+// c. first three winners of each competition
+db.student.aggregate([
+  {$unwind: "$comps"},
+  {$match: {"comps.rank": {$lte: 3}}},
+  {$sort: {"comps.rank": 1}},
+  {$group: {_id: "$comps.name", winners: {$push: "$name"}}}
+])
+
+// d. FY students who participated in E-Rangoli
+db.student.find({class: "FY", "comps.name": "E-Rangoli"}, {_id: 0, name: 1})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip13 && cd ~/slip13
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip13.html
+   Open it in Firefox:
+     firefox slip13.html &
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip13.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip13.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip13.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use competitiondb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

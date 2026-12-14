@@ -1,0 +1,122 @@
+Q1. Create a simple Angular component that takes input data and displays it. [13]
+
+Q2. Implement a simple server using Node.js. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as src/app/app.ts)
+-----------------------------------
+
+import { Component, Input } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+// child component - takes the data using @Input and displays it
+@Component({
+  selector: 'app-student',
+  standalone: true,
+  template: `
+    <h3>Student Details</h3>
+    <p>Name: {{ name }}</p>
+    <p>Course: {{ course }}</p>
+    <p>City: {{ city }}</p>
+  `
+})
+export class Student {
+  @Input() name = '';
+  @Input() course = '';
+  @Input() city = '';
+}
+
+// main component - user types the data here
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [FormsModule, Student],
+  template: `
+    <h2>Enter Student Data</h2>
+    Name: <input [(ngModel)]="name"><br><br>
+    Course: <input [(ngModel)]="course"><br><br>
+    City: <input [(ngModel)]="city"><br><br>
+
+    <app-student [name]="name" [course]="course" [city]="city"></app-student>
+  `
+})
+export class App {
+  name = 'Amit';
+  course = 'M.Sc CS';
+  city = 'Pune';
+}
+
+
+Q2 Answer  (save as slip5_q2.js)
+--------------------------------
+
+const http = require("http");
+
+const server = http.createServer((req, res) => {
+  console.log(req.method + " " + req.url);
+
+  if (req.url === "/") {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end("<h1>Welcome to my Node.js Server</h1><a href='/about'>About</a> <a href='/student'>Student</a>");
+  } else if (req.url === "/about") {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end("<h1>About Page</h1><p>This server is made using the http module.</p>");
+  } else if (req.url === "/student") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ rollno: 1, name: "Amit", course: "M.Sc CS" }));
+  } else {
+    res.writeHead(404, { "Content-Type": "text/html" });
+    res.end("<h1>404 Page Not Found</h1>");
+  }
+});
+
+server.listen(3000, () => {
+  console.log("Server running at http://localhost:3000");
+});
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip5 && cd ~/slip5
+
+2. Q1 - check that Angular CLI is there:
+     ng version
+   If it is not found, install it as per the Node version (check with node -v):
+     sudo npm install -g @angular/cli          (Node 22 or newer)
+     sudo npm install -g @angular/cli@19       (Node 18 or 20)
+   Make the project (needs internet, takes a few minutes):
+     ng new myapp --defaults --skip-git
+     cd myapp
+     ls src/app
+   If it shows app.component.ts in place of app.ts (Angular 19 or older), use app.component.ts in
+   the steps below and write  export class AppComponent  in place of  export class App
+   If it shows app.module.ts (Angular 16), make the project again:
+     cd .. && rm -r myapp
+     ng new myapp --defaults --skip-git --standalone && cd myapp
+   Remove the ready-made file and paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     rm src/app/app.ts
+     nano src/app/app.ts
+   Start the app and open http://localhost:4200 in Firefox:
+     ng serve
+   Type in the boxes, the same data is displayed below at once.
+   Stop it with Ctrl+C.
+
+3. Q2 - go back to the slip folder and check that Node.js is there:
+     cd ~/slip5
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Create the program, paste the Q2 code the same way:
+     nano slip5_q2.js
+   Run it and keep it running:
+     node slip5_q2.js
+   Open these in Firefox:
+     http://localhost:3000             (Welcome page)
+     http://localhost:3000/about       (About page)
+     http://localhost:3000/student     (JSON data)
+     http://localhost:3000/abc         (404 Page Not Found)
+   Stop it with Ctrl+C.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.

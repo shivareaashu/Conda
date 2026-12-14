@@ -1,0 +1,111 @@
+Q1. Write a HTML code, which generate the following output [Apply border, border radius
+    tags] [10]
+    (Table in the slip: title row 'List of Persons', columns Srno, Person Name, Age,
+    Country, rows 1 to 3.)
+
+Q2. 1. Model the following database. Many employees working on one project. A company has
+       various ongoing projects. [16]
+    2. Assume appropriate attributes and collections as per the query requirements. [2]
+    3. Insert at least 5 documents in each collection. [2]
+    4. Answer the following Queries.
+       a. List all names of projects where Project_type =..... [3]
+       b. List all the projects with duration greater than 3 months [3]
+       c. Count no. of employees working on ........ project [3]
+       d. List the names of projects on which Mr. Patil is working [3]
+    (Blanks taken as: a = Web, c = Smart City)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip5.html)
+-------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>List of Persons</title>
+<style>
+  table { width: 600px; margin: 30px auto; border: 2px solid black; border-radius: 10px; }
+  th, td { border: 1px solid black; border-radius: 5px; padding: 5px; text-align: left; }
+  th { background-color: lightgray; }
+</style>
+</head>
+<body>
+<table>
+  <tr><th colspan="4" style="text-align: center;">List of Persons</th></tr>
+  <tr><th>Srno</th><th>Person Name</th><th>Age</th><th>Country</th></tr>
+  <tr><td>1</td><td>Rahul Patil</td><td>25</td><td>India</td></tr>
+  <tr><td>2</td><td>John Smith</td><td>30</td><td>USA</td></tr>
+  <tr><td>3</td><td>Aiko Tanaka</td><td>28</td><td>Japan</td></tr>
+</table>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip5.js)
+-----------------------------
+
+Collections and fields:
+  project : _id, name, type, duration (months), company
+  emp     : _id, name, designation, projects[] (project _ids)
+
+use projectdb
+db.dropDatabase()
+
+db.project.insertMany([
+  {_id: 1, name: "Smart City", type: "Web", duration: 6, company: "Infotech"},
+  {_id: 2, name: "Payroll", type: "Desktop", duration: 2, company: "Infotech"},
+  {_id: 3, name: "Food App", type: "Mobile", duration: 4, company: "Infotech"},
+  {_id: 4, name: "E-Shop", type: "Web", duration: 3, company: "Infotech"},
+  {_id: 5, name: "Hospital MIS", type: "Web", duration: 8, company: "Infotech"}
+])
+
+db.emp.insertMany([
+  {_id: 1, name: "Mr. Patil", designation: "Developer", projects: [1, 3]},
+  {_id: 2, name: "Ms. Kadam", designation: "Tester", projects: [1]},
+  {_id: 3, name: "Mr. Rao", designation: "Developer", projects: [1, 5]},
+  {_id: 4, name: "Mrs. Desai", designation: "Designer", projects: [2, 4]},
+  {_id: 5, name: "Mr. Khan", designation: "Manager", projects: [5]},
+  {_id: 6, name: "Ms. Gore", designation: "Developer", projects: [1, 4]}
+])
+
+// a. names of projects where type = Web
+db.project.find({type: "Web"}, {_id: 0, name: 1})
+
+// b. projects with duration greater than 3 months
+db.project.find({duration: {$gt: 3}})
+
+// c. count employees working on Smart City project
+var p = db.project.findOne({name: "Smart City"})
+db.emp.countDocuments({projects: p._id})
+
+// d. projects on which Mr. Patil is working
+var e = db.emp.findOne({name: "Mr. Patil"})
+db.project.find({_id: {$in: e.projects}}, {_id: 0, name: 1})
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip5 && cd ~/slip5
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip5.html
+   Open it in Firefox:
+     firefox slip5.html &
+
+3. Q2 - create the script and paste the Q2 code the same way:
+     nano slip5.js
+   Start the MongoDB server (needed once after every restart):
+     sudo systemctl start mongod
+     sudo systemctl status mongod      (should show active (running), press q)
+   Run the whole script, it prints the output of every query one after another:
+     mongosh < slip5.js
+   On an old lab PC with MongoDB 4.x the shell is mongo:   mongo < slip5.js
+   If it says 'Unit mongod.service not found' try:   sudo systemctl start mongodb
+
+4. To show the queries one by one to the examiner:
+     mongosh
+     use projectdb
+   then paste the insertMany() parts and each query, and type  exit  to quit.

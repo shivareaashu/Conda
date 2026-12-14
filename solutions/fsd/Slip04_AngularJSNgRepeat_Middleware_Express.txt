@@ -1,0 +1,185 @@
+Q1. Fetch the details using ng-repeat in AngularJS. [13]
+
+Q2. Express.js application to include middleware for parsing request bodies (e.g., JSON,
+    form data) and validating input data. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip4_q1.html)
+----------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fetch Details</title>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-app="myApp" ng-controller="detailCtrl">
+
+<h2>Student Details</h2>
+<button ng-click="fetchDetails()">Fetch Details</button>
+<br><br>
+
+<table border="1" cellpadding="8" ng-show="students">
+  <tr>
+    <th>Id</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+  </tr>
+  <tr ng-repeat="s in students">
+    <td>{{ s.id }}</td>
+    <td>{{ s.name }}</td>
+    <td>{{ s.email }}</td>
+    <td>{{ s.phone }}</td>
+  </tr>
+</table>
+
+<script>
+var app = angular.module("myApp", []);
+app.controller("detailCtrl", function($scope) {
+  var data = [
+    {id: 1, name: "Amit Patil", email: "amit@gmail.com", phone: "9822011111"},
+    {id: 2, name: "Neha Joshi", email: "neha@gmail.com", phone: "9822022222"},
+    {id: 3, name: "Rahul Shinde", email: "rahul@gmail.com", phone: "9822033333"},
+    {id: 4, name: "Priya Kale", email: "priya@gmail.com", phone: "9822044444"}
+  ];
+
+  $scope.fetchDetails = function() {
+    $scope.students = data;
+  };
+});
+</script>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip4_q2.js)
+--------------------------------
+
+const express = require("express");
+const app = express();
+
+// middleware for parsing request bodies
+app.use(express.json());                           // JSON data
+app.use(express.urlencoded({ extended: true }));   // form data
+
+let users = [];
+
+// middleware for validating input data
+function validateUser(req, res, next) {
+  const { name, email, age } = req.body || {};
+  const errors = [];
+
+  if (!name || String(name).trim().length < 3) {
+    errors.push("Name must have at least 3 characters");
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    errors.push("Email is not valid");
+  }
+  if (isNaN(age) || age < 18) {
+    errors.push("Age must be a number, 18 or above");
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({ success: false, errors: errors });
+  }
+  next();
+}
+
+app.get("/", (req, res) => {
+  res.send(`
+    <h2>User Registration</h2>
+    <form action="/users" method="post">
+      Name: <input name="name"><br><br>
+      Email: <input name="email"><br><br>
+      Age: <input name="age"><br><br>
+      <button>Submit</button>
+    </form>`);
+});
+
+app.post("/users", validateUser, (req, res) => {
+  const user = {
+    id: users.length + 1,
+    name: req.body.name,
+    email: req.body.email,
+    age: Number(req.body.age)
+  };
+  users.push(user);
+  res.status(201).json({ success: true, message: "User added", user: user });
+});
+
+app.get("/users", (req, res) => {
+  res.json({ success: true, users: users });
+});
+
+// wrong url
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: "Page not found" });
+});
+
+// wrong JSON in the request body
+app.use((err, req, res, next) => {
+  res.status(400).json({ success: false, message: err.message });
+});
+
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000");
+});
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip4 && cd ~/slip4
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip4_q1.html
+   Open it in Firefox:
+     firefox slip4_q1.html &
+   Click Fetch Details to see the table.
+   AngularJS is loaded from the internet (CDN link), so the PC needs internet. If there is no
+   internet, keep angular.min.js in the same folder and write  src="angular.min.js"  in the
+   script tag. If the page shows {{ }} as it is, AngularJS is not loaded.
+   If the examiner wants the details from an API, use this controller instead:
+     app.controller("detailCtrl", function($scope, $http) {
+       $scope.fetchDetails = function() {
+         $http.get("https://jsonplaceholder.typicode.com/users").then(function(res) {
+           $scope.students = res.data;
+         });
+       };
+     });
+
+3. Q2 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Install Express in the folder (needs internet):
+     npm init -y
+     npm install express          (on Node older than 18:  npm install express@4)
+   Create the program, paste the Q2 code the same way:
+     nano slip4_q2.js
+   Run it and keep it running:
+     node slip4_q2.js
+   Open a second terminal (Ctrl+Shift+T) and send the requests:
+   JSON data (success):
+     curl -H "Content-Type: application/json" \
+       -d '{"name":"Amit","email":"amit@gmail.com","age":21}' localhost:3000/users
+   Output:
+     {"success":true,"message":"User added","user":{"id":1,"name":"Amit","email":"amit@gmail.com","age":21}}
+   Form data (success):
+     curl -d "name=Neha&email=neha@gmail.com&age=22" localhost:3000/users
+   Output:
+     {"success":true,"message":"User added","user":{"id":2,"name":"Neha","email":"neha@gmail.com","age":22}}
+   Wrong data (error):
+     curl -d "name=A&email=abc&age=15" localhost:3000/users
+   Output:
+     {"success":false,"errors":["Name must have at least 3 characters","Email is not valid",
+      "Age must be a number, 18 or above"]}
+   Open in Firefox:
+     http://localhost:3000             (form - fill it and Submit, try wrong values also)
+     http://localhost:3000/users       (all added users)
+   If curl is not found:  sudo apt install curl   (or send the same request from Postman)
+   Stop the server with Ctrl+C. The data is kept in an array, so it resets on every restart.
+   If it comes back to the $ prompt by itself or shows EADDRINUSE, port 3000 is already in
+   use. Stop the other server or change 3000 to 4000 in the program.

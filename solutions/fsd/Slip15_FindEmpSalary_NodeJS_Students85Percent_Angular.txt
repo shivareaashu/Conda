@@ -1,0 +1,123 @@
+Q1. Find an emp with a Salary greater than 25000 in the array. (Using find by id method)
+    [13]
+
+Q2. Create Angular application that print the name of students who got 85% using filter and
+    map method. [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip15_q1.js)
+---------------------------------
+
+const employees = [
+  { id: 101, name: "Amit", dept: "Sales", salary: 18000 },
+  { id: 102, name: "Neha", dept: "IT", salary: 42000 },
+  { id: 103, name: "Rahul", dept: "HR", salary: 25000 },
+  { id: 104, name: "Priya", dept: "IT", salary: 35000 },
+  { id: 105, name: "Sagar", dept: "Sales", salary: 22000 }
+];
+
+// find employee by id
+function findById(id) {
+  return employees.find(e => e.id === id);
+}
+
+// find() returns the first employee which matches the condition
+const result = employees.find(e => e.salary > 25000);
+
+if (result) {
+  const emp = findById(result.id);
+  console.log("Employee with salary greater than 25000:");
+  console.log("Id     : " + emp.id);
+  console.log("Name   : " + emp.name);
+  console.log("Dept   : " + emp.dept);
+  console.log("Salary : " + emp.salary);
+} else {
+  console.log("No employee found");
+}
+
+// filter() returns all the matching employees
+const all = employees.filter(e => e.salary > 25000);
+console.log("\nAll employees with salary greater than 25000:");
+all.forEach(e => console.log(e.id + "  " + e.name + "  " + e.salary));
+
+
+Q2 Answer  (save as src/app/app.ts)
+-----------------------------------
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h2>Students who got 85% and above</h2>
+    <ul>
+      <li *ngFor="let n of names">{{ n }}</li>
+    </ul>
+  `
+})
+export class App {
+  students = [
+    { id: 1, name: 'Amit', percent: 72 },
+    { id: 2, name: 'Neha', percent: 85 },
+    { id: 3, name: 'Rahul', percent: 91 },
+    { id: 4, name: 'Priya', percent: 64 },
+    { id: 5, name: 'Sagar', percent: 88 }
+  ];
+
+  // filter selects students having 85 or more, map takes only their names
+  names = this.students
+    .filter(s => s.percent >= 85)
+    .map(s => s.name);
+}
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip15 && cd ~/slip15
+
+2. Q1 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip15_q1.js
+   Run it:
+     node slip15_q1.js
+   Output:
+     Employee with salary greater than 25000:
+     Id     : 102
+     Name   : Neha
+     Dept   : IT
+     Salary : 42000
+
+     All employees with salary greater than 25000:
+     102  Neha  42000
+     104  Priya  35000
+
+3. Q2 - check that Angular CLI is there:
+     ng version
+   If it is not found, install it as per the Node version (check with node -v):
+     sudo npm install -g @angular/cli          (Node 22 or newer)
+     sudo npm install -g @angular/cli@19       (Node 18 or 20)
+   Make the project (needs internet, takes a few minutes):
+     ng new myapp --defaults --skip-git
+     cd myapp
+     ls src/app
+   If it shows app.component.ts in place of app.ts (Angular 19 or older), use app.component.ts in
+   the steps below and write  export class AppComponent  in place of  export class App
+   If it shows app.module.ts (Angular 16), make the project again:
+     cd .. && rm -r myapp
+     ng new myapp --defaults --skip-git --standalone && cd myapp
+   Remove the ready-made file and paste the Q2 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     rm src/app/app.ts
+     nano src/app/app.ts
+   Start the app and open http://localhost:4200 in Firefox:
+     ng serve
+   Output: Neha, Rahul, Sagar
+   For exactly 85% write  s.percent === 85  in filter, then only Neha is shown.
+   Stop it with Ctrl+C.

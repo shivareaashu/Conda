@@ -1,0 +1,111 @@
+Q1. Write an AngularJS script to display list of games stored in an array on click of button
+    using ng-click and also demonstrate ng-init, ng-bind directive of AngularJS. [13]
+
+Q2. Find a company with a workforce greater than 30 in the array. (Using find by id method)
+    [13]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip3_q1.html)
+----------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Games</title>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-app="myApp" ng-controller="gameCtrl" ng-init="title='List of Games'; show=false">
+
+<h2 ng-bind="title"></h2>
+<button ng-click="display()">Show Games</button>
+
+<div ng-show="show">
+  <ul>
+    <li ng-repeat="g in games">{{ g }}</li>
+  </ul>
+  <p>Total games: <span ng-bind="games.length"></span></p>
+</div>
+
+<script>
+var app = angular.module("myApp", []);
+app.controller("gameCtrl", function($scope) {
+  $scope.games = ["Cricket", "Football", "Kabaddi", "Chess", "Badminton", "Hockey"];
+
+  $scope.display = function() {
+    $scope.show = true;
+  };
+});
+</script>
+</body>
+</html>
+
+
+Q2 Answer  (save as slip3_q2.js)
+--------------------------------
+
+const companies = [
+  { id: 1, name: "Tech Soft", city: "Pune", workforce: 20 },
+  { id: 2, name: "Data Point", city: "Mumbai", workforce: 45 },
+  { id: 3, name: "Web World", city: "Nashik", workforce: 30 },
+  { id: 4, name: "Cloud Nine", city: "Pune", workforce: 75 },
+  { id: 5, name: "Smart Systems", city: "Nagpur", workforce: 12 }
+];
+
+// find company by its id
+function findById(id) {
+  return companies.find(c => c.id === id);
+}
+
+// find() returns the first company which matches the condition
+const result = companies.find(c => c.workforce > 30);
+
+if (result) {
+  const company = findById(result.id);
+  console.log("Company with workforce greater than 30:");
+  console.log("Id        : " + company.id);
+  console.log("Name      : " + company.name);
+  console.log("City      : " + company.city);
+  console.log("Workforce : " + company.workforce);
+} else {
+  console.log("No company found");
+}
+
+// filter() returns all the matching companies
+const all = companies.filter(c => c.workforce > 30);
+console.log("\nAll companies with workforce greater than 30:");
+all.forEach(c => console.log(c.id + "  " + c.name + "  " + c.workforce));
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip3 && cd ~/slip3
+
+2. Q1 - create the page, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip3_q1.html
+   Open it in Firefox:
+     firefox slip3_q1.html &
+   Click Show Games to see the list.
+   AngularJS is loaded from the internet (CDN link), so the PC needs internet. If there is no
+   internet, keep angular.min.js in the same folder and write  src="angular.min.js"  in the
+   script tag. If the page shows {{ }} as it is, AngularJS is not loaded.
+
+3. Q2 - check that Node.js is there:
+     node -v            (if it is not found:  sudo apt install nodejs npm)
+   Create the program, paste the Q2 code the same way:
+     nano slip3_q2.js
+   Run it:
+     node slip3_q2.js
+   Output:
+     Company with workforce greater than 30:
+     Id        : 2
+     Name      : Data Point
+     City      : Mumbai
+     Workforce : 45
+
+     All companies with workforce greater than 30:
+     2  Data Point  45
+     4  Cloud Nine  75

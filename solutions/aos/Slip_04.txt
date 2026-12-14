@@ -1,0 +1,149 @@
+Q.1) Write a C program to find whether a given files passed through
+     command line arguments are present in current directory or not.
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip4_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+
+int main(int argc, char *argv[])
+{
+    DIR *dp;
+    struct dirent *ep;
+    int i, found;
+
+    if (argc < 2) {
+        printf("Usage: %s file1 file2 ...\n", argv[0]);
+        return 1;
+    }
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    for (i = 1; i < argc; i++) {
+        found = 0;
+        rewinddir(dp);
+        while ((ep = readdir(dp)) != NULL) {
+            if (strcmp(ep->d_name, argv[i]) == 0) {
+                found = 1;
+                break;
+            }
+        }
+        if (found)
+            printf("%s is present in current directory\n", argv[i]);
+        else
+            printf("%s is NOT present in current directory\n", argv[i]);
+    }
+
+    closedir(dp);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program which creates a child process and child process
+     catches a signal SIGHUP, SIGINT and SIGQUIT. The Parent process
+     send a SIGHUP or SIGINT signal after every 3 seconds, at the end of
+     15 second parent send SIGQUIT signal to child and child terminates
+     by displaying message "My Papa has Killed me!!!".
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip4_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+
+void child_handler(int sig)
+{
+    if (sig == SIGHUP)
+        printf("Child: received SIGHUP\n");
+    else if (sig == SIGINT)
+        printf("Child: received SIGINT\n");
+    else if (sig == SIGQUIT) {
+        printf("My Papa has Killed me!!!\n");
+        exit(0);
+    }
+}
+
+int main()
+{
+    pid_t pid;
+    int t;
+
+    pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        exit(1);
+    }
+
+    if (pid == 0) {
+        signal(SIGHUP, child_handler);
+        signal(SIGINT, child_handler);
+        signal(SIGQUIT, child_handler);
+        while (1)
+            pause();
+    }
+
+    for (t = 3; t <= 15; t += 3) {
+        sleep(3);
+        if (t == 15) {
+            printf("Parent (%2d sec): sending SIGQUIT\n", t);
+            kill(pid, SIGQUIT);
+        } else if (t % 2) {
+            printf("Parent (%2d sec): sending SIGHUP\n", t);
+            kill(pid, SIGHUP);
+        } else {
+            printf("Parent (%2d sec): sending SIGINT\n", t);
+            kill(pid, SIGINT);
+        }
+    }
+
+    wait(NULL);
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip4_q1.c   or   nano slip4_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip4_q1.c)
+   $ gcc slip4_q1.c -o slip4_q1
+   $ echo hello > a.txt ; mkdir mydir
+   $ ./slip4_q1 a.txt xyz.txt mydir
+   Sample output:
+       a.txt is present in current directory
+       xyz.txt is NOT present in current directory
+       mydir is present in current directory
+
+Q.2  (slip4_q2.c)
+   $ gcc slip4_q2.c -o slip4_q2
+   $ ./slip4_q2            (takes 15 seconds)
+   Sample output:
+       Parent ( 3 sec): sending SIGHUP
+       Child: received SIGHUP
+       Parent ( 6 sec): sending SIGINT
+       Child: received SIGINT
+       Parent ( 9 sec): sending SIGHUP
+       Child: received SIGHUP
+       Parent (12 sec): sending SIGINT
+       Child: received SIGINT
+       Parent (15 sec): sending SIGQUIT
+       My Papa has Killed me!!!

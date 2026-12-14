@@ -1,0 +1,115 @@
+Q.1) Read the current directory and display the name of the files, no of
+     files in current directory
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip5_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+
+int main()
+{
+    DIR *dp;
+    struct dirent *ep;
+    int count = 0;
+
+    dp = opendir(".");
+    if (dp == NULL) {
+        perror("opendir");
+        return 1;
+    }
+
+    printf("Files in current directory:\n");
+    while ((ep = readdir(dp)) != NULL) {
+        if (strcmp(ep->d_name, ".") == 0 || strcmp(ep->d_name, "..") == 0)
+            continue;
+        printf("%s\n", ep->d_name);
+        count++;
+    }
+    closedir(dp);
+
+    printf("\nTotal number of files: %d\n", count);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Write a C program to create an unnamed pipe. The child process will
+     write following three messages to pipe and parent process display
+     it. Message1 = "Hello World", Message2 = "Hello SPPU", Message3 =
+     "Linux is Funny"
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip5_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+#define SIZE 20
+
+int main()
+{
+    char msg[3][SIZE] = {"Hello World", "Hello SPPU", "Linux is Funny"};
+    char buf[SIZE];
+    int fd[2], i;
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    if (fork() == 0) {
+        close(fd[0]);
+        for (i = 0; i < 3; i++)
+            write(fd[1], msg[i], SIZE);
+        close(fd[1]);
+        exit(0);
+    }
+
+    close(fd[1]);
+    for (i = 1; read(fd[0], buf, SIZE) > 0; i++)
+        printf("Message%d = %s\n", i, buf);
+    close(fd[0]);
+
+    wait(NULL);
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip5_q1.c   or   nano slip5_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip5_q1.c)
+   $ gcc slip5_q1.c -o slip5_q1
+   $ ./slip5_q1
+   Sample output (your file names will differ):
+       Files in current directory:
+       a.txt
+       b.txt
+       mydir
+       slip5_q1.c
+       slip5_q1
+
+       Total number of files: 5
+   (Check the count with:  ls -A | wc -l)
+
+Q.2  (slip5_q2.c)
+   $ gcc slip5_q2.c -o slip5_q2
+   $ ./slip5_q2
+   Output:
+       Message1 = Hello World
+       Message2 = Hello SPPU
+       Message3 = Linux is Funny

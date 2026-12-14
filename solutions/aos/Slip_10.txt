@@ -1,0 +1,132 @@
+Q.1) Write a program that illustrates how to execute two commands
+     concurrently with a pipe.
+                                                              [10 Marks]
+------------------------------------------------------------------------
+File name: slip10_q1.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main(int argc, char *argv[])
+{
+    int fd[2];
+    pid_t p1, p2;
+
+    if (argc != 3) {
+        printf("Usage: %s cmd1 cmd2   (works like cmd1 | cmd2)\n", argv[0]);
+        return 1;
+    }
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    p1 = fork();
+    if (p1 == 0) {
+        dup2(fd[1], 1);
+        close(fd[0]);
+        close(fd[1]);
+        execlp(argv[1], argv[1], NULL);
+        perror(argv[1]);
+        exit(1);
+    }
+
+    p2 = fork();
+    if (p2 == 0) {
+        dup2(fd[0], 0);
+        close(fd[0]);
+        close(fd[1]);
+        execlp(argv[2], argv[2], NULL);
+        perror(argv[2]);
+        exit(1);
+    }
+
+    printf("Running %s (pid %d) | %s (pid %d) at the same time\n", argv[1], p1, argv[2], p2);
+    fflush(stdout);
+
+    close(fd[0]);
+    close(fd[1]);
+    waitpid(p1, NULL, 0);
+    waitpid(p2, NULL, 0);
+    return 0;
+}
+
+========================================================================
+
+Q.2) Generate parent process to write unnamed pipe and will write into
+     it. Also generate child process which will read from pipe
+                                                              [16 Marks]
+------------------------------------------------------------------------
+File name: slip10_q2.c
+------------------------------------------------------------------------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+    char msg[100], buf[100];
+
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        exit(1);
+    }
+
+    if (fork() == 0) {
+        close(fd[1]);
+        read(fd[0], buf, sizeof(buf));
+        printf("Child read from pipe  : %s\n", buf);
+        close(fd[0]);
+        exit(0);
+    }
+
+    close(fd[0]);
+    printf("Enter a message: ");
+    fgets(msg, sizeof(msg), stdin);
+    msg[strcspn(msg, "\n")] = '\0';
+
+    printf("Parent writing to pipe: %s\n", msg);
+    fflush(stdout);
+    write(fd[1], msg, strlen(msg) + 1);
+    close(fd[1]);
+
+    wait(NULL);
+    return 0;
+}
+
+========================================================================
+
+Q.3) Viva                                                      [4 Marks]
+
+========================================================================
+STEPS TO RUN  (Ubuntu Linux terminal)
+========================================================================
+1. Copy each program into its own file (file names given above),
+   e.g.  gedit slip10_q1.c   or   nano slip10_q1.c  , paste and save.
+2. If gcc is missing:  sudo apt install gcc
+3. Compile and run as shown below.
+
+Q.1  (slip10_q1.c)
+   $ gcc slip10_q1.c -o slip10_q1
+   $ ./slip10_q1 ls sort          (same as  ls | sort)
+       Running ls (pid 7736) | sort (pid 7737) at the same time
+       a.txt
+       b.txt
+       mydir
+       ...
+   $ ./slip10_q1 ls wc            (same as  ls | wc)
+
+Q.2  (slip10_q2.c)
+   $ gcc slip10_q2.c -o slip10_q2
+   $ ./slip10_q2
+       Enter a message: Hi child, how are you
+       Parent writing to pipe: Hi child, how are you
+       Child read from pipe  : Hi child, how are you
