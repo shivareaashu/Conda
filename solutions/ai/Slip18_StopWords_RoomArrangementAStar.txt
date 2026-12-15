@@ -1,0 +1,232 @@
+Q1. Write a python program to remove stop words for a given passage from a text file using
+    NLTK?. [10]
+
+Q2. Implement a system that performs arrangement of some set of objects in a room. Assume
+    that you have only 5 rectangular, 4 square-shaped objects. Use A* approach for the
+    placement of the objects in room for efficient space utilisation. Assume suitable
+    heuristic, and dimensions of objects and rooms. (Informed Search) [16]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip18_q1.py)
+---------------------------------
+
+import nltk
+from nltk.corpus import stopwords
+
+try:
+    nltk.data.find("corpora/stopwords")
+except LookupError:
+    nltk.download("stopwords")
+
+f = open("passage.txt")
+text = f.read()
+f.close()
+
+stop = set(stopwords.words("english"))
+words = text.split()
+
+result = []
+for w in words:
+    if w.lower().strip(".,!?;:'\"()") not in stop:
+        result.append(w)
+
+print("Passage :")
+print(text)
+print("After removing stop words :")
+print(" ".join(result))
+print("\nWords before :", len(words), "  after :", len(result))
+
+
+Q2 Answer  (save as slip18_q2.py)
+---------------------------------
+
+import heapq
+
+# Room is 9 x 6 units. Objects (width x height): 5 rectangles and 4 squares
+W, H = 9, 6
+objects = [("R1", 4, 2), ("R2", 3, 2), ("R3", 3, 2), ("R4", 5, 1), ("R5", 2, 1),
+           ("S1", 3, 3), ("S2", 2, 2), ("S3", 2, 2), ("S4", 1, 1)]
+mark = {"R1": "1", "R2": "2", "R3": "3", "R4": "4", "R5": "5",
+        "S1": "a", "S2": "b", "S3": "c", "S4": "d"}
+total = sum(w * h for name, w, h in objects)
+
+# The room is filled from the top-left corner, row by row. At the first empty
+# cell we put one of the remaining objects (a rectangle may be turned) or leave
+# the cell empty. Good arrangement = objects use as few rows as possible, so the
+# free space stays together at the bottom of the room.
+# Cost of an arrangement = empty cells inside the rows used by the objects
+# g = cells left empty so far
+# h = cells that surely become empty: (rows needed at least x W) - area of all
+#     objects, or the empty cells in this row that are too narrow for every
+#     remaining object. It never over-estimates, so A* finds the best arrangement.
+
+def first_empty(grid):
+    for r in range(H):
+        for c in range(W):
+            if grid[r][c] == ".":
+                return r, c
+    return None
+
+def fits(grid, r, c, w, h):
+    if r + h > H or c + w > W:
+        return False
+    for i in range(r, r + h):
+        for j in range(c, c + w):
+            if grid[i][j] != ".":
+                return False
+    return True
+
+def put(grid, r, c, w, h, ch):
+    g = [list(row) for row in grid]
+    for i in range(r, r + h):
+        for j in range(c, c + w):
+            g[i][j] = ch
+    return tuple("".join(row) for row in g)
+
+def rows_used(grid):
+    n = 0
+    for r in range(H):
+        if any(ch not in ".-" for ch in grid[r]):
+            n = r + 1
+    return n
+
+def heuristic(grid, left, g):
+    used = sum(W - row.count(".") for row in grid)
+    need = sum(objects[i][1] * objects[i][2] for i in left)
+    rows = max(rows_used(grid), -(-(used + need) // W))
+    h1 = rows * W - total - g
+    h2 = 0
+    pos = first_empty(grid)
+    if left and pos:
+        r, c = pos
+        run = 0
+        while c + run < W and grid[r][c + run] == ".":
+            run = run + 1
+        if run < min(min(objects[i][1], objects[i][2]) for i in left):
+            h2 = run
+    return max(h1, h2, 0)
+
+def astar():
+    start = tuple("." * W for r in range(H))
+    all_objects = tuple(range(len(objects)))
+    count = 0
+    open_list = [(heuristic(start, all_objects, 0), 0, count, start, all_objects, [], False)]
+    seen = set()
+    while open_list:
+        f, g, k, grid, left, placed, done = heapq.heappop(open_list)
+        if done:
+            return grid, placed, g
+        key = (grid, tuple(sorted(objects[i][1:] for i in left)))
+        if key in seen:
+            continue
+        seen.add(key)
+        if not left:                            # all placed, final cost
+            count = count + 1
+            cost = rows_used(grid) * W - total
+            heapq.heappush(open_list, (cost, cost, count, grid, left, placed, True))
+            continue
+        pos = first_empty(grid)
+        if pos is None:
+            continue
+        r, c = pos
+        moves = []
+        for i in left:
+            name, w, h = objects[i]
+            for ww, hh in {(w, h), (h, w)}:
+                if fits(grid, r, c, ww, hh):
+                    rest = tuple(x for x in left if x != i)
+                    new = put(grid, r, c, ww, hh, mark[name])
+                    moves.append((new, rest, placed + [(name, ww, hh, r, c)], g))
+        moves.append((put(grid, r, c, 1, 1, "-"), left, placed, g + 1))     # leave it empty
+        for ng, nl, np, gg in moves:
+            if sum(row.count(".") for row in ng) >= sum(objects[i][1] * objects[i][2] for i in nl):
+                count = count + 1
+                f = gg + heuristic(ng, nl, gg)
+                heapq.heappush(open_list, (f, gg, count, ng, nl, np, False))
+    return None, None, None
+
+print("Searching for the best arrangement, please wait...")
+grid, placed, cost = astar()
+print("Room %d x %d = %d sq. units, area of the 9 objects = %d sq. units" % (W, H, W * H, total))
+print("Object  Size   Row, Column of top-left corner")
+for name, w, h, r, c in sorted(placed):
+    print("%-6s  %dx%d    %d, %d" % (name, w, h, r + 1, c + 1))
+print("\nArrangement (1-5 = rectangles R1-R5, a-d = squares S1-S4, . = free):")
+for row in grid:
+    print("   " + " ".join(row.replace("-", ".")))
+rows = rows_used(grid)
+print("\nObjects use %d of the %d rows, empty cells inside them = %d" % (rows, H, cost))
+print("Space utilisation in the used part = %.1f%%" % (total * 100 / (rows * W)))
+print("Free space left together at the bottom = %d sq. units" % (W * H - rows * W))
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip18 && cd ~/slip18
+
+2. This slip needs NLTK. Check that it is there (no output means it is fine):
+     python3 -c "import nltk"
+   If it shows ModuleNotFoundError, install it (needs internet):
+     pip3 install nltk
+   If pip3 gives externally-managed-environment error, use:
+     sudo apt install python3-nltk
+   NLTK also needs its stopwords data. With internet the program downloads it by itself the
+   first time. Without internet, copy the nltk_data folder (it is in the AI Slips folder,
+   also on the pen drive) to your home folder. Go to the folder where nltk_data is and run:
+     cp -r nltk_data ~/
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip18_q1.py
+   Make the file passage.txt with any passage, for example (save and exit the same way):
+     nano passage.txt
+
+     Artificial Intelligence is the ability of a machine to think and learn like a human.
+     It is used in many areas such as robotics, games and medical diagnosis.
+
+   Run it:
+     python3 slip18_q1.py
+   Output:
+     Passage :
+     Artificial Intelligence is the ability of a machine to think and learn like a human.
+     It is used in many areas such as robotics, games and medical diagnosis.
+
+     After removing stop words :
+     Artificial Intelligence ability machine think learn like human. used many areas robotics, games medical diagnosis.
+
+     Words before : 28   after : 15
+
+4. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip18_q2.py
+   Run it:
+     python3 slip18_q2.py
+   Output:
+     Searching for the best arrangement, please wait...
+     Room 9 x 6 = 54 sq. units, area of the 9 objects = 45 sq. units
+     Object  Size   Row, Column of top-left corner
+     R1      2x4    1, 1
+     R2      2x3    1, 3
+     R3      2x3    1, 5
+     R4      5x1    5, 1
+     R5      2x1    4, 3
+     S1      3x3    1, 7
+     S2      2x2    4, 6
+     S3      2x2    4, 8
+     S4      1x1    4, 5
+
+     Arrangement (1-5 = rectangles R1-R5, a-d = squares S1-S4, . = free):
+        1 1 2 2 3 3 a a a
+        1 1 2 2 3 3 a a a
+        1 1 2 2 3 3 a a a
+        1 1 5 5 d b b c c
+        4 4 4 4 4 b b c c
+        . . . . . . . . .
+
+     Objects use 5 of the 6 rows, empty cells inside them = 0
+     Space utilisation in the used part = 100.0%
+     Free space left together at the bottom = 9 sq. units
+   It takes a few seconds. The sizes are assumed, you can change W, H and objects at the
+   top.

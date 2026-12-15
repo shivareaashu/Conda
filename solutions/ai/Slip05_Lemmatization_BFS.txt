@@ -1,0 +1,132 @@
+Q1. Write a python program to implement Lemmatization using NLTK [10]
+
+Q2. Write a Python program to implement Breadth First Search algorithm. Refer the following
+    graph as an Input for the program. [Initial node=1, Goal node=8] [16]
+    (Directed graph in the slip: 1->2, 1->4, 4->2, 2->3, 3->4, 3->5, 3->6, 5->7, 5->8, 6->8,
+    7->8)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip5_q1.py)
+--------------------------------
+
+import nltk
+from nltk.stem import WordNetLemmatizer
+
+# download the wordnet data only if it is not there
+try:
+    nltk.data.find("corpora/wordnet")
+except LookupError:
+    nltk.download("wordnet")
+    nltk.download("omw-1.4")
+
+lem = WordNetLemmatizer()
+words = ["cats", "geese", "feet", "running", "ran", "studies", "mice", "better", "playing", "cries"]
+
+print("%-10s %-10s %-10s %-10s" % ("Word", "Noun", "Verb", "Adjective"))
+for w in words:
+    noun = lem.lemmatize(w)
+    verb = lem.lemmatize(w, pos="v")
+    adj = lem.lemmatize(w, pos="a")
+    print("%-10s %-10s %-10s %-10s" % (w, noun, verb, adj))
+
+s = input("\nEnter a sentence : ")
+result = []
+for w in s.split():
+    result.append(lem.lemmatize(w.lower().strip(".,!?"), pos="v"))
+print("Lemmatized (as verbs) :", " ".join(result))
+
+
+Q2 Answer  (save as slip5_q2.py)
+--------------------------------
+
+from collections import deque
+
+graph = {
+    # directed graph, every node has the list of nodes its arrows go to
+    1: [2, 4],
+    2: [3],
+    3: [4, 5, 6],
+    4: [2],
+    5: [7, 8],
+    6: [8],
+    7: [8],
+    8: [],
+}
+
+def bfs(start, goal):
+    visited = [start]
+    parent = {start: None}
+    queue = deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        if node == goal:
+            break
+        for n in graph[node]:
+            if n not in visited:
+                visited.append(n)
+                parent[n] = node
+                queue.append(n)
+    print("BFS visit order :", " ".join(str(n) for n in order))
+    if goal not in parent:
+        print("Goal node", goal, "not found")
+        return
+    path = []
+    node = goal
+    while node is not None:
+        path.insert(0, node)
+        node = parent[node]
+    print("Goal node", goal, "found")
+    print("Path :", " -> ".join(str(n) for n in path))
+
+bfs(1, 8)
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip5 && cd ~/slip5
+
+2. This slip needs NLTK. Check that it is there (no output means it is fine):
+     python3 -c "import nltk"
+   If it shows ModuleNotFoundError, install it (needs internet):
+     pip3 install nltk
+   If pip3 gives externally-managed-environment error, use:
+     sudo apt install python3-nltk
+   NLTK also needs its wordnet data. With internet the program downloads it by itself the
+   first time. Without internet, copy the nltk_data folder (it is in the AI Slips folder,
+   also on the pen drive) to your home folder. Go to the folder where nltk_data is and run:
+     cp -r nltk_data ~/
+
+3. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip5_q1.py
+   Run it:
+     python3 slip5_q1.py
+   Output:
+     Word       Noun       Verb       Adjective
+     cats       cat        cat        cats
+     geese      goose      geese      geese
+     feet       foot       feet       feet
+     running    running    run        running
+     ran        ran        run        ran
+     studies    study      study      studies
+     mice       mouse      mice       mice
+     better     better     better     good
+     playing    playing    play       playing
+     cries      cry        cry        cries
+
+     Enter a sentence : The children were running and the leaves were falling
+     Lemmatized (as verbs) : the children be run and the leave be fall
+
+4. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip5_q2.py
+   Run it:
+     python3 slip5_q2.py
+   Output:
+     BFS visit order : 1 2 4 3 5 6 7 8
+     Goal node 8 found
+     Path : 1 -> 2 -> 3 -> 5 -> 8

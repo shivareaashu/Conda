@@ -1,0 +1,94 @@
+Q1. Write a python program to sort the sentence in alphabetical order? [10]
+
+Q2. Write a Python program to simulate n-Queens problem. [16]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip14_q1.py)
+---------------------------------
+
+s = input("Enter a sentence : ")
+
+words = [w.lower() for w in s.split()]
+words.sort()
+
+print("Words in alphabetical order :")
+for w in words:
+    print(w)
+print("Sorted sentence :", " ".join(words))
+
+
+Q2 Answer  (save as slip14_q2.py)
+---------------------------------
+
+def safe(board, row, col):
+    for r in range(row):
+        c = board[r]
+        if c == col or abs(c - col) == abs(r - row):
+            return False
+    return True
+
+def solve(board, row, n, solutions):
+    if row == n:
+        solutions.append(board[:])
+        return
+    for col in range(n):
+        if safe(board, row, col):
+            board[row] = col
+            solve(board, row + 1, n, solutions)
+            board[row] = -1
+
+n = int(input("Enter number of queens (n) : "))
+solutions = []
+solve([-1] * n, 0, n, solutions)
+
+if not solutions:
+    print("No solution for", n, "queens")
+else:
+    print("First solution :")
+    for r in range(n):
+        print("   " + " ".join("Q" if solutions[0][r] == c else "." for c in range(n)))
+    print("Total solutions for %d-Queens : %d" % (n, len(solutions)))
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip14 && cd ~/slip14
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip14_q1.py
+   Run it:
+     python3 slip14_q1.py
+   Output:
+     Enter a sentence : Hello this Is an Example With cased letters
+     Words in alphabetical order :
+     an
+     cased
+     example
+     hello
+     is
+     letters
+     this
+     with
+     Sorted sentence : an cased example hello is letters this with
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip14_q2.py
+   Run it:
+     python3 slip14_q2.py
+   Output:
+     Enter number of queens (n) : 6
+     First solution :
+        . Q . . . .
+        . . . Q . .
+        . . . . . Q
+        Q . . . . .
+        . . Q . . .
+        . . . . Q .
+     Total solutions for 6-Queens : 4
+
+     Enter number of queens (n) : 3
+     No solution for 3 queens

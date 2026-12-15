@@ -1,0 +1,239 @@
+Q1. Write a python program implement tic-tac-toe using alpha beeta pruning [10]
+
+Q2. Write a Python program to implement Simple Chatbot. [16]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip7_q1.py)
+--------------------------------
+
+import math
+
+board = [" "] * 9
+wins = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+def show():
+    for i in range(0, 9, 3):
+        print(" " + board[i] + " | " + board[i + 1] + " | " + board[i + 2])
+        if i < 6:
+            print("---+---+---")
+
+def winner():
+    for a, b, c in wins:
+        if board[a] != " " and board[a] == board[b] == board[c]:
+            return board[a]
+    if " " not in board:
+        return "Draw"
+    return None
+
+# computer is O (max), user is X (min)
+def alphabeta(is_max, alpha, beta):
+    w = winner()
+    if w == "O":
+        return 1
+    if w == "X":
+        return -1
+    if w == "Draw":
+        return 0
+
+    if is_max:
+        best = -math.inf
+        for i in range(9):
+            if board[i] == " ":
+                board[i] = "O"
+                best = max(best, alphabeta(False, alpha, beta))
+                board[i] = " "
+                alpha = max(alpha, best)
+                if beta <= alpha:
+                    break       # prune
+        return best
+    else:
+        best = math.inf
+        for i in range(9):
+            if board[i] == " ":
+                board[i] = "X"
+                best = min(best, alphabeta(True, alpha, beta))
+                board[i] = " "
+                beta = min(beta, best)
+                if beta <= alpha:
+                    break       # prune
+        return best
+
+def computer_move():
+    best = -math.inf
+    move = -1
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = "O"
+            score = alphabeta(False, -math.inf, math.inf)
+            board[i] = " "
+            if score > best:
+                best = score
+                move = i
+    return move
+
+print("You are X and computer is O. Enter position 1 to 9:")
+print(" 1 | 2 | 3\n---+---+---\n 4 | 5 | 6\n---+---+---\n 7 | 8 | 9\n")
+
+while True:
+    p = input("Your move : ")
+    if not p.isdigit() or int(p) < 1 or int(p) > 9 or board[int(p) - 1] != " ":
+        print("Invalid move, try again")
+        continue
+    board[int(p) - 1] = "X"
+    if winner():
+        print()
+        show()
+        break
+    m = computer_move()
+    board[m] = "O"
+    print("Computer plays", m + 1)
+    show()
+    if winner():
+        break
+
+w = winner()
+if w == "X":
+    print("You win!")
+elif w == "O":
+    print("Computer wins!")
+else:
+    print("It's a draw!")
+
+
+Q2 Answer  (save as slip7_q2.py)
+--------------------------------
+
+import re
+import datetime
+
+name = ""
+
+rules = [
+    (r"\b(hi|hello|hey)\b", "Hello! How can I help you?"),
+    (r"how are you", "I am fine, thank you. How are you?"),
+    (r"\b(fine|good|great)\b", "Nice to hear that!"),
+    (r"your name", "I am a simple chatbot written in Python."),
+    (r"who (made|created) you", "I was made by an M.Sc. student for the AI practical."),
+    (r"\b(ai|artificial intelligence)\b", "AI means making machines think and act like humans."),
+    (r"\bpython\b", "Python is an easy and popular language, I am written in it."),
+    (r"\bweather\b", "I can't check the weather, please look outside :)"),
+    (r"\b(thanks|thank you)\b", "You are welcome!"),
+]
+
+print("Bot: Hi, I am ChatBot. Type bye to exit.")
+while True:
+    msg = input("You: ").lower().strip()
+    if msg in ("bye", "exit", "quit"):
+        print("Bot: Bye" + (" " + name if name else "") + "! Have a nice day.")
+        break
+
+    m = re.search(r"my name is (\w+)", msg)
+    calc = re.search(r"(-?\d+)\s*([-+*/])\s*(-?\d+)", msg)
+    if m:
+        name = m.group(1).capitalize()
+        print("Bot: Nice to meet you, " + name + "!")
+    elif re.search(r"\btime\b", msg):
+        print("Bot: The time is", datetime.datetime.now().strftime("%I:%M %p"))
+    elif re.search(r"\b(date|day|today)\b", msg):
+        print("Bot: Today is", datetime.date.today().strftime("%A, %d %B %Y"))
+    elif calc:
+        a, op, b = int(calc.group(1)), calc.group(2), int(calc.group(3))
+        if op == "/" and b == 0:
+            print("Bot: Can't divide by zero")
+        else:
+            if op == "+":
+                r = a + b
+            elif op == "-":
+                r = a - b
+            elif op == "*":
+                r = a * b
+            else:
+                r = round(a / b, 2)
+            print("Bot:", a, op, b, "=", r)
+    else:
+        for pattern, reply in rules:
+            if re.search(pattern, msg):
+                print("Bot:", reply)
+                break
+        else:
+            print("Bot: Sorry, I didn't understand. Can you say it in another way?")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip7 && cd ~/slip7
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip7_q1.py
+   Run it:
+     python3 slip7_q1.py
+   Output:
+     You are X and computer is O. Enter position 1 to 9:
+      1 | 2 | 3
+     ---+---+---
+      4 | 5 | 6
+     ---+---+---
+      7 | 8 | 9
+
+     Your move : 1
+     Computer plays 5
+      X |   |
+     ---+---+---
+        | O |
+     ---+---+---
+        |   |
+     Your move : 9
+     Computer plays 2
+      X | O |
+     ---+---+---
+        | O |
+     ---+---+---
+        |   | X
+     Your move : 5
+     Invalid move, try again
+     Your move : 3
+     Computer plays 6
+      X | O | X
+     ---+---+---
+        | O | O
+     ---+---+---
+        |   | X
+     Your move : 8
+     Computer plays 4
+      X | O | X
+     ---+---+---
+      O | O | O
+     ---+---+---
+        | X | X
+     Computer wins!
+   The computer never loses. Your game depends on your moves, so it will look different.
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip7_q2.py
+   Run it:
+     python3 slip7_q2.py
+   Output:
+     Bot: Hi, I am ChatBot. Type bye to exit.
+     You: hello
+     Bot: Hello! How can I help you?
+     You: my name is amit
+     Bot: Nice to meet you, Amit!
+     You: how are you
+     Bot: I am fine, thank you. How are you?
+     You: i am fine
+     Bot: Nice to hear that!
+     You: what is ai
+     Bot: AI means making machines think and act like humans.
+     You: what is 12 * 5
+     Bot: 12 * 5 = 60
+     You: can you sing
+     Bot: Sorry, I didn't understand. Can you say it in another way?
+     You: thanks
+     Bot: You are welcome!
+     You: bye
+     Bot: Bye Amit! Have a nice day.
+   It also answers the time and the date, for example: what is the time

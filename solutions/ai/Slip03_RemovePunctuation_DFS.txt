@@ -1,0 +1,83 @@
+Q1. Write a python program to remove punctuations from the given string? [10]
+
+Q2. Write a Python program to implement Depth First Search algorithm. Refer the following
+    graph as an Input for the program. [Initial node=2, Goal node=7] [16]
+    (Graph in the slip: 1-2, 1-3, 1-4, 2-4, 3-4, 2-5, 4-7, 5-6, 5-7, 6-7)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip3_q1.py)
+--------------------------------
+
+import string
+
+s = input("Enter a string : ")
+
+result = ""
+for ch in s:
+    if ch not in string.punctuation:
+        result = result + ch
+
+print("String without punctuations :", result)
+
+
+Q2 Answer  (save as slip3_q2.py)
+--------------------------------
+
+graph = {
+    # undirected graph
+    1: [2, 3, 4],
+    2: [1, 4, 5],
+    3: [1, 4],
+    4: [1, 2, 3, 7],
+    5: [2, 6, 7],
+    6: [5, 7],
+    7: [4, 5, 6],
+}
+
+visited = []
+
+def dfs(node, goal, path):
+    visited.append(node)
+    if node == goal:
+        return path
+    for n in graph[node]:
+        if n not in visited:
+            p = dfs(n, goal, path + [n])
+            if p:
+                return p
+    return None
+
+start, goal = 2, 7
+path = dfs(start, goal, [start])
+print("DFS visit order :", " ".join(str(n) for n in visited))
+if path:
+    print("Goal node", goal, "found")
+    print("Path :", " -> ".join(str(n) for n in path))
+else:
+    print("Goal node", goal, "not found")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip3 && cd ~/slip3
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip3_q1.py
+   Run it:
+     python3 slip3_q1.py
+   Output:
+     Enter a string : Hello!!! How are you? (I'm fine), thanks.
+     String without punctuations : Hello How are you Im fine thanks
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip3_q2.py
+   Run it:
+     python3 slip3_q2.py
+   Output:
+     DFS visit order : 2 1 3 4 7
+     Goal node 7 found
+     Path : 2 -> 1 -> 3 -> 4 -> 7

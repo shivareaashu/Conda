@@ -1,0 +1,125 @@
+Q1. Write a Program to Implement Monkey Banana Problem using Python [10]
+
+Q2. Write a program to implement Iterative Deepening DFS algorithm. [ Goal Node =G] [16]
+    (Tree in the slip: A-B, A-C, B-D, B-E, D-H, D-I, C-F, C-G, F-K, root A)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip15_q1.py)
+---------------------------------
+
+from collections import deque
+
+# state = (monkey position, box position, monkey on box?, monkey has banana?)
+# banana is hanging from the ceiling in the middle of the room
+places = ["door", "window", "middle"]
+start = ("door", "window", False, False)
+
+def moves(state):
+    monkey, box, on_box, has = state
+    result = []
+    if not on_box:
+        for p in places:
+            if p != monkey:
+                result.append(("Monkey walks from %s to %s" % (monkey, p), (p, box, False, has)))
+        if monkey == box:
+            for p in places:
+                if p != box:
+                    action = "Monkey pushes the box from %s to %s" % (box, p)
+                    result.append((action, (p, p, False, has)))
+            result.append(("Monkey climbs on the box", (monkey, box, True, has)))
+    if on_box and box == "middle" and not has:
+        result.append(("Monkey grasps the banana", (monkey, box, True, True)))
+    return result
+
+def solve():
+    q = deque([(start, [])])
+    seen = {start}
+    while q:
+        state, plan = q.popleft()
+        if state[3]:
+            return plan
+        for action, s in moves(state):
+            if s not in seen:
+                seen.add(s)
+                q.append((s, plan + [(action, s)]))
+
+print("Start : monkey at door, box at window, banana at middle")
+for i, (action, s) in enumerate(solve(), 1):
+    print("Step %d : %s" % (i, action))
+print("Final state : monkey at %s, box at %s, on box = %s, has banana = %s" % s)
+print("Monkey got the banana!")
+
+
+Q2 Answer  (save as slip15_q2.py)
+---------------------------------
+
+tree = {
+    "A": ["B", "C"],
+    "B": ["D", "E"],
+    "C": ["F", "G"],
+    "D": ["H", "I"],
+    "E": [],
+    "F": ["K"],
+    "G": [],
+    "H": [],
+    "I": [],
+    "K": [],
+}
+
+def dls(node, goal, limit, path, order):     # depth limited DFS
+    order.append(node)
+    if node == goal:
+        return path
+    if limit == 0:
+        return None
+    for child in tree[node]:
+        p = dls(child, goal, limit - 1, path + [child], order)
+        if p:
+            return p
+    return None
+
+def iddfs(start, goal, max_depth):
+    for depth in range(max_depth + 1):
+        order = []
+        path = dls(start, goal, depth, [start], order)
+        print("Depth limit %d : %s" % (depth, " ".join(order)))
+        if path:
+            print("Goal", goal, "found at depth", depth)
+            print("Path :", " -> ".join(path))
+            return
+    print("Goal", goal, "not found")
+
+iddfs("A", "G", 4)
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip15 && cd ~/slip15
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip15_q1.py
+   Run it:
+     python3 slip15_q1.py
+   Output:
+     Start : monkey at door, box at window, banana at middle
+     Step 1 : Monkey walks from door to window
+     Step 2 : Monkey pushes the box from window to middle
+     Step 3 : Monkey climbs on the box
+     Step 4 : Monkey grasps the banana
+     Final state : monkey at middle, box at middle, on box = True, has banana = True
+     Monkey got the banana!
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip15_q2.py
+   Run it:
+     python3 slip15_q2.py
+   Output:
+     Depth limit 0 : A
+     Depth limit 1 : A B C
+     Depth limit 2 : A B D E C F G
+     Goal G found at depth 2
+     Path : A -> C -> G

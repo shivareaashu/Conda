@@ -1,0 +1,148 @@
+Q1. Write a python program using mean end analysis algorithm problem of transforming a
+    string of lowercase letters into another string. [10]
+
+Q2. Write a Python program to solve water jug problem. Two jugs with capacity 4 gallon and 3
+    gallon are given with unlimited water supply respectively. The target is to achieve 2
+    gallon of water in second jug. [16]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip11_q1.py)
+---------------------------------
+
+# Means-Ends Analysis: find the difference between current and goal string,
+# then apply the operator (insert, delete, replace) that reduces it the most
+
+def difference(a, b):           # edit distance between two strings
+    d = [[0] * (len(b) + 1) for i in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                d[i][j] = d[i - 1][j - 1]
+            else:
+                d[i][j] = 1 + min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1])
+    return d[len(a)][len(b)]
+
+def operators(s, goal):
+    for i in range(len(s)):
+        yield "Delete '%s' at position %d" % (s[i], i + 1), s[:i] + s[i + 1:]
+        for ch in sorted(set(goal)):
+            if ch != s[i]:
+                new = s[:i] + ch + s[i + 1:]
+                yield "Replace '%s' by '%s' at position %d" % (s[i], ch, i + 1), new
+    for i in range(len(s) + 1):
+        for ch in sorted(set(goal)):
+            yield "Insert '%s' at position %d" % (ch, i + 1), s[:i] + ch + s[i:]
+
+def means_ends(current, goal):
+    step = 1
+    print("Start : %s   (difference = %d)" % (current, difference(current, goal)))
+    while current != goal:
+        best = None
+        for op, new in operators(current, goal):
+            if best is None or difference(new, goal) < difference(best[1], goal):
+                best = (op, new)
+        current = best[1]
+        d = difference(current, goal)
+        print("Step %d : %-34s -> %-10s (difference = %d)" % (step, best[0], current, d))
+        step = step + 1
+    print("Goal reached in", step - 1, "steps")
+
+a = input("Enter start string : ").strip()
+b = input("Enter goal string  : ").strip()
+if not (a.isalpha() and a.islower() and b.isalpha() and b.islower()):
+    print("Please enter only lowercase letters")
+else:
+    means_ends(a, b)
+
+
+Q2 Answer  (save as slip11_q2.py)
+---------------------------------
+
+from collections import deque
+
+# jug 1 = 4 gallon, jug 2 = 3 gallon, target = 2 gallon in jug 2
+A, B, TARGET = 4, 3, 2
+
+def solve():
+    start = (0, 0)
+    parent = {start: None}
+    queue = deque([start])
+    while queue:
+        x, y = queue.popleft()
+        if y == TARGET:
+            path = []
+            s = (x, y)
+            while parent[s] is not None:
+                path.insert(0, (parent[s][1], s))
+                s = parent[s][0]
+            return path
+        p1 = min(x, B - y)       # water poured from jug 1 to jug 2
+        p2 = min(y, A - x)       # water poured from jug 2 to jug 1
+        for s, rule in [((A, y), "Fill jug 1"),
+                        ((x, B), "Fill jug 2"),
+                        ((0, y), "Empty jug 1"),
+                        ((x, 0), "Empty jug 2"),
+                        ((x - p1, y + p1), "Pour jug 1 into jug 2"),
+                        ((x + p2, y - p2), "Pour jug 2 into jug 1")]:
+            if s not in parent:
+                parent[s] = ((x, y), rule)
+                queue.append(s)
+    return None
+
+print("Jug 1 = %d gallon, jug 2 = %d gallon, target = %d gallon in jug 2" % (A, B, TARGET))
+path = solve()
+if path is None:
+    print("No solution")
+else:
+    print("Step  Rule                      Jug1  Jug2")
+    print("  0   Start                       0     0")
+    for i, (rule, (x, y)) in enumerate(path, 1):
+        print("%3d   %-24s %3d   %3d" % (i, rule, x, y))
+    print("Target reached in", len(path), "steps")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip11 && cd ~/slip11
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip11_q1.py
+   Run it:
+     python3 slip11_q1.py
+   Output:
+     Enter start string : kitten
+     Enter goal string  : sitting
+     Start : kitten   (difference = 3)
+     Step 1 : Replace 'k' by 's' at position 1   -> sitten     (difference = 2)
+     Step 2 : Replace 'e' by 'i' at position 5   -> sittin     (difference = 1)
+     Step 3 : Insert 'g' at position 7           -> sitting    (difference = 0)
+     Goal reached in 3 steps
+
+     Enter start string : cat
+     Enter goal string  : cart
+     Start : cat   (difference = 1)
+     Step 1 : Insert 'r' at position 3           -> cart       (difference = 0)
+     Goal reached in 1 steps
+   Enter only lowercase letters. Difference = number of changes still needed.
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip11_q2.py
+   Run it:
+     python3 slip11_q2.py
+   Output:
+     Jug 1 = 4 gallon, jug 2 = 3 gallon, target = 2 gallon in jug 2
+     Step  Rule                      Jug1  Jug2
+       0   Start                       0     0
+       1   Fill jug 2                 0     3
+       2   Pour jug 2 into jug 1      3     0
+       3   Fill jug 2                 3     3
+       4   Pour jug 2 into jug 1      4     2
+     Target reached in 4 steps

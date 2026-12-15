@@ -1,0 +1,140 @@
+Q1. Write Python program to implement crypt arithmetic problem TWO+TWO=FOUR [10]
+
+Q2. Write a Python program to implement Simple Chatbot. [16]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip10_q1.py)
+---------------------------------
+
+from itertools import permutations
+
+def value(word, d):
+    n = 0
+    for ch in word:
+        n = n * 10 + d[ch]
+    return n
+
+letters = "TWOFUR"
+count = 0
+print("TWO + TWO = FOUR")
+for p in permutations(range(10), len(letters)):
+    d = dict(zip(letters, p))
+    if d["T"] == 0 or d["F"] == 0:          # first letter can't be 0
+        continue
+    two = value("TWO", d)
+    four = value("FOUR", d)
+    if two + two == four:
+        count = count + 1
+        print("Solution %d : %d + %d = %d   " % (count, two, two, four), end="")
+        print(", ".join(ch + "=" + str(d[ch]) for ch in letters))
+
+print("Total solutions :", count)
+
+
+Q2 Answer  (save as slip10_q2.py)
+---------------------------------
+
+import re
+import datetime
+
+name = ""
+
+rules = [
+    (r"\b(hi|hello|hey)\b", "Hello! How can I help you?"),
+    (r"how are you", "I am fine, thank you. How are you?"),
+    (r"\b(fine|good|great)\b", "Nice to hear that!"),
+    (r"your name", "I am a simple chatbot written in Python."),
+    (r"who (made|created) you", "I was made by an M.Sc. student for the AI practical."),
+    (r"\b(ai|artificial intelligence)\b", "AI means making machines think and act like humans."),
+    (r"\bpython\b", "Python is an easy and popular language, I am written in it."),
+    (r"\bweather\b", "I can't check the weather, please look outside :)"),
+    (r"\b(thanks|thank you)\b", "You are welcome!"),
+]
+
+print("Bot: Hi, I am ChatBot. Type bye to exit.")
+while True:
+    msg = input("You: ").lower().strip()
+    if msg in ("bye", "exit", "quit"):
+        print("Bot: Bye" + (" " + name if name else "") + "! Have a nice day.")
+        break
+
+    m = re.search(r"my name is (\w+)", msg)
+    calc = re.search(r"(-?\d+)\s*([-+*/])\s*(-?\d+)", msg)
+    if m:
+        name = m.group(1).capitalize()
+        print("Bot: Nice to meet you, " + name + "!")
+    elif re.search(r"\btime\b", msg):
+        print("Bot: The time is", datetime.datetime.now().strftime("%I:%M %p"))
+    elif re.search(r"\b(date|day|today)\b", msg):
+        print("Bot: Today is", datetime.date.today().strftime("%A, %d %B %Y"))
+    elif calc:
+        a, op, b = int(calc.group(1)), calc.group(2), int(calc.group(3))
+        if op == "/" and b == 0:
+            print("Bot: Can't divide by zero")
+        else:
+            if op == "+":
+                r = a + b
+            elif op == "-":
+                r = a - b
+            elif op == "*":
+                r = a * b
+            else:
+                r = round(a / b, 2)
+            print("Bot:", a, op, b, "=", r)
+    else:
+        for pattern, reply in rules:
+            if re.search(pattern, msg):
+                print("Bot:", reply)
+                break
+        else:
+            print("Bot: Sorry, I didn't understand. Can you say it in another way?")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip10 && cd ~/slip10
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip10_q1.py
+   Run it:
+     python3 slip10_q1.py
+   Output:
+     TWO + TWO = FOUR
+     Solution 1 : 734 + 734 = 1468   T=7, W=3, O=4, F=1, U=6, R=8
+     Solution 2 : 765 + 765 = 1530   T=7, W=6, O=5, F=1, U=3, R=0
+     Solution 3 : 836 + 836 = 1672   T=8, W=3, O=6, F=1, U=7, R=2
+     Solution 4 : 846 + 846 = 1692   T=8, W=4, O=6, F=1, U=9, R=2
+     Solution 5 : 867 + 867 = 1734   T=8, W=6, O=7, F=1, U=3, R=4
+     Solution 6 : 928 + 928 = 1856   T=9, W=2, O=8, F=1, U=5, R=6
+     Solution 7 : 938 + 938 = 1876   T=9, W=3, O=8, F=1, U=7, R=6
+     Total solutions : 7
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip10_q2.py
+   Run it:
+     python3 slip10_q2.py
+   Output:
+     Bot: Hi, I am ChatBot. Type bye to exit.
+     You: hello
+     Bot: Hello! How can I help you?
+     You: my name is amit
+     Bot: Nice to meet you, Amit!
+     You: how are you
+     Bot: I am fine, thank you. How are you?
+     You: i am fine
+     Bot: Nice to hear that!
+     You: what is ai
+     Bot: AI means making machines think and act like humans.
+     You: what is 12 * 5
+     Bot: 12 * 5 = 60
+     You: can you sing
+     Bot: Sorry, I didn't understand. Can you say it in another way?
+     You: thanks
+     Bot: You are welcome!
+     You: bye
+     Bot: Bye Amit! Have a nice day.
+   It also answers the time and the date, for example: what is the time

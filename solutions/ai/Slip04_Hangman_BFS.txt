@@ -1,0 +1,166 @@
+Q1. Write a program to implement Hangman game using python. Description: Hangman is a
+    classic word-guessing game. The user should guess the word correctly by entering
+    alphabets of the user choice. The Program will get input as single alphabet from the
+    user and it will matchmaking with the alphabets in the original [10]
+
+Q2. Write a Python program to implement Breadth First Search algorithm. Refer the following
+    graph as an Input for the program. [Initial node=1, Goal node=8] [16]
+    (Graph in the slip: 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, 4-8, 5-8, 6-8, 7-8)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip4_q1.py)
+--------------------------------
+
+import random
+
+words = ["python", "computer", "science", "network", "program", "keyboard", "internet"]
+word = random.choice(words)
+guessed = []
+chances = 6
+
+print("Welcome to Hangman")
+print("The word has", len(word), "letters, you have", chances, "wrong chances")
+
+while chances > 0:
+    show = ""
+    for ch in word:
+        if ch in guessed:
+            show = show + ch + " "
+        else:
+            show = show + "_ "
+    print("\nWord :", show)
+
+    if "_" not in show:
+        print("You won! The word is", word)
+        break
+
+    g = input("Guess a letter : ").lower()
+    if len(g) != 1 or not g.isalpha():
+        print("Please enter only one letter")
+        continue
+    if g in guessed:
+        print("You already guessed", g)
+        continue
+
+    guessed.append(g)
+    if g in word:
+        print("Correct!")
+    else:
+        chances = chances - 1
+        print("Wrong! Chances left :", chances)
+
+if chances == 0:
+    print("\nYou lost! The word was", word)
+
+
+Q2 Answer  (save as slip4_q2.py)
+--------------------------------
+
+from collections import deque
+
+graph = {
+    # undirected graph
+    1: [2, 3],
+    2: [1, 4, 5],
+    3: [1, 6, 7],
+    4: [2, 8],
+    5: [2, 8],
+    6: [3, 8],
+    7: [3, 8],
+    8: [4, 5, 6, 7],
+}
+
+def bfs(start, goal):
+    visited = [start]
+    parent = {start: None}
+    queue = deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        if node == goal:
+            break
+        for n in graph[node]:
+            if n not in visited:
+                visited.append(n)
+                parent[n] = node
+                queue.append(n)
+    print("BFS visit order :", " ".join(str(n) for n in order))
+    if goal not in parent:
+        print("Goal node", goal, "not found")
+        return
+    path = []
+    node = goal
+    while node is not None:
+        path.insert(0, node)
+        node = parent[node]
+    print("Goal node", goal, "found")
+    print("Path :", " -> ".join(str(n) for n in path))
+
+bfs(1, 8)
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip4 && cd ~/slip4
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip4_q1.py
+   Run it:
+     python3 slip4_q1.py
+   Output:
+     Welcome to Hangman
+     The word has 6 letters, you have 6 wrong chances
+
+     Word : _ _ _ _ _ _
+     Guess a letter : p
+     Correct!
+
+     Word : p _ _ _ _ _
+     Guess a letter : y
+     Correct!
+
+     Word : p y _ _ _ _
+     Guess a letter : e
+     Wrong! Chances left : 5
+
+     Word : p y _ _ _ _
+     Guess a letter : x
+     Wrong! Chances left : 4
+
+     Word : p y _ _ _ _
+     Guess a letter : t
+     Correct!
+
+     Word : p y t _ _ _
+     Guess a letter : h
+     Correct!
+
+     Word : p y t h _ _
+     Guess a letter : o
+     Correct!
+
+     Word : p y t h o _
+     Guess a letter : pp
+     Please enter only one letter
+
+     Word : p y t h o _
+     Guess a letter : n
+     Correct!
+
+     Word : p y t h o n
+     You won! The word is python
+   The word is chosen at random, so your game will be different.
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip4_q2.py
+   Run it:
+     python3 slip4_q2.py
+   Output:
+     BFS visit order : 1 2 3 4 5 6 7 8
+     Goal node 8 found
+     Path : 1 -> 2 -> 4 -> 8

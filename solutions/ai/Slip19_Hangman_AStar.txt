@@ -1,0 +1,167 @@
+Q1. Write a program to implement Hangman game using python. Description: Hangman is a
+    classic word-guessing game. The user should guess the word correctly by entering
+    alphabets of the user choice. The Program will get input as single alphabet from the
+    user and it will matchmaking with the alphabets in the original word. [10]
+
+Q2. Write a Python program to implement A* algorithm. Refer the following graph as an Input
+    for the program. [16]
+    (Graph in the slip, edge costs: A-B 2, A-E 3, B-C 1, B-F 9, E-D 6, D-F 1. Heuristic: A
+    11, B 6, C 99, D 1, E 7, F 0. Start is A, goal is F, the node with heuristic 0)
+
+Viva [4]
+
+
+Q1 Answer  (save as slip19_q1.py)
+---------------------------------
+
+import random
+
+words = ["python", "computer", "science", "network", "program", "keyboard", "internet"]
+word = random.choice(words)
+guessed = []
+chances = 6
+
+print("Welcome to Hangman")
+print("The word has", len(word), "letters, you have", chances, "wrong chances")
+
+while chances > 0:
+    show = ""
+    for ch in word:
+        if ch in guessed:
+            show = show + ch + " "
+        else:
+            show = show + "_ "
+    print("\nWord :", show)
+
+    if "_" not in show:
+        print("You won! The word is", word)
+        break
+
+    g = input("Guess a letter : ").lower()
+    if len(g) != 1 or not g.isalpha():
+        print("Please enter only one letter")
+        continue
+    if g in guessed:
+        print("You already guessed", g)
+        continue
+
+    guessed.append(g)
+    if g in word:
+        print("Correct!")
+    else:
+        chances = chances - 1
+        print("Wrong! Chances left :", chances)
+
+if chances == 0:
+    print("\nYou lost! The word was", word)
+
+
+Q2 Answer  (save as slip19_q2.py)
+---------------------------------
+
+import heapq
+
+# undirected graph: node -> list of (neighbour, cost)
+graph = {
+    "A": [("B", 2), ("E", 3)],
+    "B": [("A", 2), ("C", 1), ("F", 9)],
+    "C": [("B", 1)],
+    "D": [("E", 6), ("F", 1)],
+    "E": [("A", 3), ("D", 6)],
+    "F": [("B", 9), ("D", 1)],
+}
+
+# heuristic value of every node, F has h = 0 so F is the goal
+h = {"A": 11, "B": 6, "C": 99, "D": 1, "E": 7, "F": 0}
+
+def astar(start, goal):
+    open_list = [(h[start], 0, start, [start])]
+    best_g = {start: 0}
+    while open_list:
+        f, g, node, path = heapq.heappop(open_list)
+        if g > best_g.get(node, 999):
+            continue
+        print("Expand %s   g = %2d  h = %2d  f = %2d" % (node, g, h[node], f))
+        if node == goal:
+            return path, g
+        for n, cost in graph[node]:
+            new_g = g + cost
+            if new_g < best_g.get(n, 999):
+                best_g[n] = new_g
+                heapq.heappush(open_list, (new_g + h[n], new_g, n, path + [n]))
+    return None, 0
+
+path, cost = astar("A", "F")
+if path:
+    print("Path :", " -> ".join(path))
+    print("Cost :", cost)
+else:
+    print("No path")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip19 && cd ~/slip19
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip19_q1.py
+   Run it:
+     python3 slip19_q1.py
+   Output:
+     Welcome to Hangman
+     The word has 6 letters, you have 6 wrong chances
+
+     Word : _ _ _ _ _ _
+     Guess a letter : p
+     Correct!
+
+     Word : p _ _ _ _ _
+     Guess a letter : y
+     Correct!
+
+     Word : p y _ _ _ _
+     Guess a letter : e
+     Wrong! Chances left : 5
+
+     Word : p y _ _ _ _
+     Guess a letter : x
+     Wrong! Chances left : 4
+
+     Word : p y _ _ _ _
+     Guess a letter : t
+     Correct!
+
+     Word : p y t _ _ _
+     Guess a letter : h
+     Correct!
+
+     Word : p y t h _ _
+     Guess a letter : o
+     Correct!
+
+     Word : p y t h o _
+     Guess a letter : pp
+     Please enter only one letter
+
+     Word : p y t h o _
+     Guess a letter : n
+     Correct!
+
+     Word : p y t h o n
+     You won! The word is python
+   The word is chosen at random, so your game will be different.
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip19_q2.py
+   Run it:
+     python3 slip19_q2.py
+   Output:
+     Expand A   g =  0  h = 11  f = 11
+     Expand B   g =  2  h =  6  f =  8
+     Expand E   g =  3  h =  7  f = 10
+     Expand D   g =  9  h =  1  f = 10
+     Expand F   g = 10  h =  0  f = 10
+     Path : A -> E -> D -> F
+     Cost : 10

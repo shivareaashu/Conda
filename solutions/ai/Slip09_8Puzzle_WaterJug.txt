@@ -1,0 +1,171 @@
+Q1. Write python program to solve 8 puzzle problem using A* algorithm [10]
+
+Q2. Write a Python program to solve water jug problem. 2 jugs with capacity 5 gallon and 7
+    gallon are given with unlimited water supply respectively. The target to achieve is 4
+    gallon of water in second jug. [16]
+
+Viva [4]
+
+
+Q1 Answer  (save as slip9_q1.py)
+--------------------------------
+
+import heapq
+
+start = (2, 8, 3,
+         1, 6, 4,
+         7, 0, 5)
+goal = (1, 2, 3,
+        8, 0, 4,
+        7, 6, 5)
+
+# h(n) = sum of Manhattan distances of the tiles from their goal place
+def h(state):
+    d = 0
+    for i in range(9):
+        if state[i] != 0:
+            g = goal.index(state[i])
+            d = d + abs(i // 3 - g // 3) + abs(i % 3 - g % 3)
+    return d
+
+def neighbours(state):
+    result = []
+    z = state.index(0)
+    r, c = z // 3, z % 3
+    for dr, dc, move in ((-1, 0, "Up"), (1, 0, "Down"), (0, -1, "Left"), (0, 1, "Right")):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            s = list(state)
+            n = nr * 3 + nc
+            s[z], s[n] = s[n], s[z]
+            result.append((tuple(s), move))
+    return result
+
+def astar():
+    open_list = [(h(start), 0, start, [])]
+    visited = set()
+    while open_list:
+        f, g, state, path = heapq.heappop(open_list)
+        if state == goal:
+            return path
+        if state in visited:
+            continue
+        visited.add(state)
+        for s, move in neighbours(state):
+            if s not in visited:
+                heapq.heappush(open_list, (g + 1 + h(s), g + 1, s, path + [(move, s)]))
+    return None
+
+def show(state):
+    for i in range(0, 9, 3):
+        print("   ", " ".join(str(x) if x else "_" for x in state[i:i + 3]))
+
+print("Start state :")
+show(start)
+path = astar()
+state = start
+for i, (move, state) in enumerate(path, 1):
+    print("Step %d : move blank %s   (g = %d, h = %d)" % (i, move, i, h(state)))
+    show(state)
+print("Goal reached in", len(path), "moves")
+
+
+Q2 Answer  (save as slip9_q2.py)
+--------------------------------
+
+from collections import deque
+
+# jug 1 = 5 gallon, jug 2 = 7 gallon, target = 4 gallon in jug 2
+A, B, TARGET = 5, 7, 4
+
+def solve():
+    start = (0, 0)
+    parent = {start: None}
+    queue = deque([start])
+    while queue:
+        x, y = queue.popleft()
+        if y == TARGET:
+            path = []
+            s = (x, y)
+            while parent[s] is not None:
+                path.insert(0, (parent[s][1], s))
+                s = parent[s][0]
+            return path
+        p1 = min(x, B - y)       # water poured from jug 1 to jug 2
+        p2 = min(y, A - x)       # water poured from jug 2 to jug 1
+        for s, rule in [((A, y), "Fill jug 1"),
+                        ((x, B), "Fill jug 2"),
+                        ((0, y), "Empty jug 1"),
+                        ((x, 0), "Empty jug 2"),
+                        ((x - p1, y + p1), "Pour jug 1 into jug 2"),
+                        ((x + p2, y - p2), "Pour jug 2 into jug 1")]:
+            if s not in parent:
+                parent[s] = ((x, y), rule)
+                queue.append(s)
+    return None
+
+print("Jug 1 = %d gallon, jug 2 = %d gallon, target = %d gallon in jug 2" % (A, B, TARGET))
+path = solve()
+if path is None:
+    print("No solution")
+else:
+    print("Step  Rule                      Jug1  Jug2")
+    print("  0   Start                       0     0")
+    for i, (rule, (x, y)) in enumerate(path, 1):
+        print("%3d   %-24s %3d   %3d" % (i, rule, x, y))
+    print("Target reached in", len(path), "steps")
+
+
+Steps to run on Ubuntu
+----------------------
+
+1. Open Terminal (Ctrl+Alt+T), make a folder and go into it:
+     mkdir -p ~/slip9 && cd ~/slip9
+
+2. Q1 - create the program, paste the Q1 code, save with Ctrl+O and Enter, exit with Ctrl+X:
+     nano slip9_q1.py
+   Run it:
+     python3 slip9_q1.py
+   Output:
+     Start state :
+         2 8 3
+         1 6 4
+         7 _ 5
+     Step 1 : move blank Up   (g = 1, h = 4)
+         2 8 3
+         1 _ 4
+         7 6 5
+     Step 2 : move blank Up   (g = 2, h = 3)
+         2 _ 3
+         1 8 4
+         7 6 5
+     Step 3 : move blank Left   (g = 3, h = 2)
+         _ 2 3
+         1 8 4
+         7 6 5
+     Step 4 : move blank Down   (g = 4, h = 1)
+         1 2 3
+         _ 8 4
+         7 6 5
+     Step 5 : move blank Right   (g = 5, h = 0)
+         1 2 3
+         8 _ 4
+         7 6 5
+     Goal reached in 5 moves
+   To solve another puzzle, change start in the program (0 is the blank).
+
+3. Q2 - create the program, paste the Q2 code, save and exit the same way:
+     nano slip9_q2.py
+   Run it:
+     python3 slip9_q2.py
+   Output:
+     Jug 1 = 5 gallon, jug 2 = 7 gallon, target = 4 gallon in jug 2
+     Step  Rule                      Jug1  Jug2
+       0   Start                       0     0
+       1   Fill jug 2                 0     7
+       2   Pour jug 2 into jug 1      5     2
+       3   Empty jug 1                0     2
+       4   Pour jug 2 into jug 1      2     0
+       5   Fill jug 2                 2     7
+       6   Pour jug 2 into jug 1      5     4
+     Target reached in 6 steps
